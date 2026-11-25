@@ -1,0 +1,54 @@
+diff --git a/chunk_aead.go b/chunk_aead.go
+index 284b747..e3e9cbe 100644
+--- a/chunk_aead.go
++++ b/chunk_aead.go
+@@ -15,6 +15,7 @@ type AEADReader struct {
+ 	cipher     cipher.AEAD
+ 	nonce      []byte
+ 	nonceCount uint16
++	done       bool
+ }
+ 
+ func NewAEADReader(upstream io.Reader, cipher cipher.AEAD, nonce []byte) *AEADReader {
+@@ -36,6 +37,12 @@ func NewChacha20Poly1305Reader(upstream io.Reader, key []byte, nonce []byte) *AE
+ }
+ 
+ func (r *AEADReader) Read(p []byte) (n int, err error) {
++	if len(p) == 0 {
++		return 0, nil
++	}
++	if r.done {
++		return 0, io.EOF
++	}
+ 	n, err = r.upstream.Read(p)
+ 	if err != nil {
+ 		return
+@@ -47,10 +54,17 @@ func (r *AEADReader) Read(p []byte) (n int, err error) {
+ 		return
+ 	}
+ 	n -= CipherOverhead
++	if n == 0 {
++		r.done = true
++		return 0, io.EOF
++	}
+ 	return
+ }
+ 
+ func (r *AEADReader) ReadBuffer(buffer *buf.Buffer) error {
++	if r.done {
++		return io.EOF
++	}
+ 	err := r.upstream.ReadBuffer(buffer)
+ 	if err != nil {
+ 		return err
+@@ -62,6 +76,10 @@ func (r *AEADReader) ReadBuffer(buffer *buf.Buffer) error {
+ 		return err
+ 	}
+ 	buffer.Truncate(buffer.Len() - CipherOverhead)
++	if buffer.IsEmpty() {
++		r.done = true
++		return io.EOF
++	}
+ 	return nil
+ }
+ 

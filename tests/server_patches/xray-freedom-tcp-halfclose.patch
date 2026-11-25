@@ -1,0 +1,21 @@
+diff --git a/proxy/freedom/freedom.go b/proxy/freedom/freedom.go
+index 6215647..42b2fa6 100644
+--- a/proxy/freedom/freedom.go
++++ b/proxy/freedom/freedom.go
+@@ -446,6 +446,16 @@ func (h *Handler) Process(ctx context.Context, link *transport.Link, dialer inte
+ 		if err := buf.Copy(input, writer, buf.UpdateActivity(timer)); err != nil {
+ 			return errors.New("failed to process request").Base(err)
+ 		}
++		// An orderly request EOF must reach a direct TCP destination while
++		// leaving its response direction open. Do not unwrap TLS or other
++		// transports that may have different close semantics.
++		if destination.Network == net.Network_TCP {
++			if tcp, ok := stat.TryUnwrapStatsConn(conn).(*net.TCPConn); ok {
++				if err := tcp.CloseWrite(); err != nil {
++					return errors.New("failed to half-close target TCP write side").Base(err)
++				}
++			}
++		}
+ 
+ 		return nil
+ 	}

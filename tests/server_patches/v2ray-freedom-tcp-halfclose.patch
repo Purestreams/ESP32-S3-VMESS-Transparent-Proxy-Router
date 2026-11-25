@@ -1,0 +1,32 @@
+diff --git a/proxy/freedom/freedom.go b/proxy/freedom/freedom.go
+index 2f70b73..15350f7 100644
+--- a/proxy/freedom/freedom.go
++++ b/proxy/freedom/freedom.go
+@@ -4,6 +4,7 @@ package freedom
+ 
+ import (
+ 	"context"
++	stdnet "net"
+ 	"time"
+ 
+ 	core "github.com/v2fly/v2ray-core/v5"
+@@ -156,6 +157,19 @@ func (h *Handler) Process(ctx context.Context, link *transport.Link, dialer inte
+ 		if err := buf.Copy(input, writer, buf.UpdateActivity(timer)); err != nil {
+ 			return newError("failed to process request").Base(err)
+ 		}
++		// Preserve the target's response direction when the request ends.
++		// Only unwrap the known statistics wrapper, never TLS or other transports.
++		if destination.Network == net.Network_TCP {
++			raw := conn
++			if stats, ok := raw.(*internet.StatCouterConnection); ok {
++				raw = stats.Connection
++			}
++			if tcp, ok := raw.(*stdnet.TCPConn); ok {
++				if err := tcp.CloseWrite(); err != nil {
++					return newError("failed to half-close target TCP write side").Base(err)
++				}
++			}
++		}
+ 
+ 		return nil
+ 	}

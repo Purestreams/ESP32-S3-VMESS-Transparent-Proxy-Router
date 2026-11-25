@@ -1,0 +1,23 @@
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_LWIP_IP_FORWARD=y
+CONFIG_LWIP_IPV4_NAPT=y
+# Reassembled direct traffic can exceed the upstream interface MTU.
+CONFIG_LWIP_IP4_FRAG=y
+# Advertise the SoftAP address as DNS via DHCP option 6 when no override exists.
+CONFIG_LWIP_DHCPS_ADD_DNS=y
+CONFIG_LWIP_MAX_SOCKETS=32
+CONFIG_LWIP_TCP_SND_BUF_DEFAULT=16384
+CONFIG_LWIP_TCP_WND_DEFAULT=16384
+# Match the 16 KiB receive window: six default mailbox slots can fill before
+# the application drains a burst, causing avoidable TCP drops and retries.
+CONFIG_LWIP_TCP_RECVMBOX_SIZE=16
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+CONFIG_MBEDTLS_HARDWARE_AES=y
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_LWIP_TCPIP_TASK_AFFINITY_CPU0=y
+# The input hook, DNS resolution and Wi-Fi receive path share this task.
+CONFIG_LWIP_TCPIP_TASK_STACK_SIZE=4096
+CONFIG_ESP_WIFI_TASK_PINNED_TO_CORE_0=y
+
+# Permit SNTP to fail over when the primary time server is unavailable.
+CONFIG_LWIP_SNTP_MAX_SERVERS=3

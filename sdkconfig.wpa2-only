@@ -1,0 +1,2 @@
+# Optional: WPA2-only station for raw PSKs on transition-mode APs.
+CONFIG_ESP_WIFI_ENABLE_WPA3_SAE=n

@@ -1,0 +1,136 @@
+menu "Proxy development options"
+config PROXY_DNS_RESOLVER
+    string "DNS-over-TCP resolver IPv4 address"
+    default "223.5.5.5"
+    help
+        Resolver reached through VMess for intercepted UDP and TCP DNS.
+        Specify a unicast IPv4 address, for example 8.8.8.8. Invalid values
+        prevent gateway startup so DNS is not silently sent directly.
+config PROXY_MAX_RELAY_CONNECTIONS
+    int "Maximum simultaneous TCP proxy connections"
+    range 1 8
+    default 4 if SPIRAM
+    default 3
+    help
+        Each connection uses two sockets, two tasks and a VMess receive buffer.
+        Increase only after testing memory and socket capacity for the board.
+config PROXY_TX_CHUNK_BYTES
+    int "Maximum VMess upload chunk size"
+    range 2048 8192
+    default 2048
+    help
+        Maximum plaintext bytes in an outgoing authenticated data chunk.
+        Larger chunks can extend bulk transfers before nonce exhaustion, but
+        actual chunks can be smaller and each connection needs more memory.
+config PROXY_RELAY_IDLE_SECONDS
+    int "TCP relay idle timeout in seconds"
+    range 60 86400
+    default 1800
+    help
+        Close connections with no traffic in either direction after this time.
+        Increase for applications that need longer idle sessions; each idle
+        connection reserves a relay slot and memory until it is closed.
+config PROXY_FLOW_CAPACITY
+    int "Transparent TCP mapping capacity"
+    range 384 4096
+    default 1024
+    help
+        Maximum active and recently closed TCP mappings. Higher values allow
+        more short-lived connections during TCP TIME_WAIT, at the cost of
+        static RAM and linear lookup time.
+config PROXY_QEMU_OPENETH
+    bool "Use QEMU OpenCores Ethernet instead of Wi-Fi"
+    default n
+    select ETH_USE_OPENETH
+    help
+        For QEMU only. This substitutes the network interface while leaving
+        configuration and higher-level code unchanged. Not for real hardware.
+config PROXY_NETWORK_BENCHMARK
+    bool "Run raw TCP throughput benchmark (QEMU only)"
+    depends on PROXY_QEMU_OPENETH
+    default n
+    help
+        Exposes an unauthenticated benchmark port. Never enable in production.
+config PROXY_DIRECT_VMESS_BENCHMARK
+    bool "Run direct VMess client throughput benchmark (QEMU only)"
+    depends on PROXY_QEMU_OPENETH
+    default n
+config PROXY_WS_SELFTEST
+    bool "Run WebSocket interoperability self-test (QEMU only)"
+    depends on PROXY_QEMU_OPENETH
+    default n
+config PROXY_CRYPTO_SELFTEST
+    bool "Run VMess crypto self-test (QEMU only)"
+    depends on PROXY_QEMU_OPENETH
+    default n
+config PROXY_VMESS_SELFTEST
+    bool "Run VMess Xray interoperability test (QEMU only)"
+    depends on PROXY_QEMU_OPENETH
+    default n
+config PROXY_REDIRECT_SELFTEST
+    bool "Run lwIP redirect self-test (QEMU only)"
+    depends on PROXY_QEMU_OPENETH
+    default n
+config PROXY_RELAY_SELFTEST
+    bool "Run transparent relay integration test (QEMU only)"
+    depends on PROXY_QEMU_OPENETH
+    default n
+config PROXY_TEST_RAW_RELAY
+    bool "Use an unencrypted local TCP relay in QEMU measurements"
+    depends on PROXY_RELAY_SELFTEST
+    default n
+    help
+        Test only. The relay connects to the host fixture, not a VMess node.
+config PROXY_TEST_RELAY_PROFILE
+    bool "Record relay stage timings for QEMU measurements"
+    depends on PROXY_RELAY_SELFTEST
+    default n
+config PROXY_TEST_MBOX_TRACE
+    bool "Count failed lwIP mailbox posts in QEMU tests"
+    depends on PROXY_RELAY_SELFTEST
+    default n
+config PROXY_TEST_BRIDGE_NODELAY
+    bool "Disable Nagle on the synthetic relay test bridge"
+    depends on PROXY_RELAY_SELFTEST
+    default n
+    help
+        Measurement-only switch; it changes the test bridge, not the proxy.
+config PROXY_REF_PBUF_TEST
+    bool "Use externally backed RX pbufs in QEMU relay tests"
+    depends on PROXY_RELAY_SELFTEST
+    default n
+    help
+        Exercise the real redirect path with externally backed RX buffers.
+        Emulator-only test profile; never enable on a production device.
+config PROXY_WIFI_INJECT_SELFTEST
+    bool "Inject a synthetic downstream IP client into the Wi-Fi AP netif"
+    depends on !PROXY_QEMU_OPENETH
+    default n
+    help
+        Emulator-only test bridge. Never enable on a production device.
+config PROXY_DNS_TRACE_SELFTEST
+    bool "Trace STA DNS packets (emulator diagnostics only)"
+    depends on PROXY_WIFI_INJECT_SELFTEST
+    default n
+    help
+        Emulator-only packet tracing. Never enable on a production device.
+config PROXY_TEST_PUBLIC_SNTP
+    bool "Require production public SNTP before emulator bridge (test only)"
+    depends on PROXY_WIFI_INJECT_SELFTEST && !PROXY_TEST_LOCAL_SNTP
+    default n
+    help
+        Use the production SNTP server and reject host-supplied bridge time.
+        Emulator-only test profile; never enable on a production device.
+config PROXY_TEST_SNTP_FAILOVER
+    bool "Test SNTP fallback after two unresponsive servers"
+    depends on PROXY_TEST_LOCAL_SNTP && PROXY_WIFI_INJECT_SELFTEST
+    default n
+    help
+        Emulator-only test server list. Never enable on a production device.
+config PROXY_TEST_LOCAL_SNTP
+    bool "Use a local SNTP fixture and nonstandard port (emulator only)"
+    depends on !PROXY_QEMU_OPENETH
+    default n
+    help
+        For controlled emulator tests only. Never enable on a production device.
+endmenu
