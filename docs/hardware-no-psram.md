@@ -11,8 +11,8 @@ are not covered.
 scripts/build-profile.sh hardware-no-psram
 ```
 
-Layers: `sdkconfig.defaults`, `sdkconfig.defaults.experimental`,
-`sdkconfig.hardware-no-psram`. The build runs
+Layers: `configs/sdkconfig.defaults`, `configs/sdkconfig.defaults.experimental`,
+`configs/sdkconfig.hardware-no-psram`. The build runs
 `tests/check_hardware_no_psram_build.py`, which fails unless:
 
 | Item | Value / source |

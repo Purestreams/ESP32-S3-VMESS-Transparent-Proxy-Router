@@ -31,18 +31,18 @@
 ESP-IDF 5.4.2，模拟测试专用：
 
 ```sh
-SDKCONFIG_DEFAULTS='sdkconfig.defaults;sdkconfig.n16r8;sdkconfig.wifi-inject-test;sdkconfig.n16r8-mux-core-test' \
+SDKCONFIG_DEFAULTS='configs/sdkconfig.defaults;configs/sdkconfig.n16r8;configs/sdkconfig.wifi-inject-test;configs/sdkconfig.n16r8-mux-core-test' \
   idf.py -B build-n16r8-mux-core12-test -D SDKCONFIG=sdkconfig.n16r8-mux-core12-test.generated set-target esp32s3 build
 ESP_EMU=/path/to/esp-emu MUX_TEST_BUILD=build-n16r8-mux-core12-test \
   python tests/espemu_mux_core_test.py
 ```
 
-无 PSRAM 测试可改为 `SDKCONFIG_DEFAULTS='sdkconfig.defaults;sdkconfig.wifi-inject-test;sdkconfig.n16r8-mux-core-test'`，并设置 `MUX_TEST_FLASH_SIZE=4MB MUX_TEST_PSRAM=''`。隔离的测试固件不得作为生产镜像使用。
+无 PSRAM 测试可改为 `SDKCONFIG_DEFAULTS='configs/sdkconfig.defaults;configs/sdkconfig.wifi-inject-test;configs/sdkconfig.n16r8-mux-core-test'`，并设置 `MUX_TEST_FLASH_SIZE=4MB MUX_TEST_PSRAM=''`。隔离的测试固件不得作为生产镜像使用。
 
 直接 VMess TCP 事件循环实验（QEMU、host Xray，测试专用）：
 
 ```sh
-SDKCONFIG_DEFAULTS='sdkconfig.defaults;sdkconfig.event-vmess-test' \
+SDKCONFIG_DEFAULTS='configs/sdkconfig.defaults;configs/sdkconfig.event-vmess-test' \
   idf.py -B build-event-vmess-test -D SDKCONFIG=sdkconfig.event-vmess-test.generated set-target esp32s3 build
 QEMU_ESP32=/path/to/qemu-system-xtensa XRAY=/path/to/xray python tests/qemu_event_vmess_test.py
 ```
@@ -60,7 +60,7 @@ QEMU 单次弹性池故障注入：12 条直接 VMess TCP 会话，每条接收 
 复现该测试：
 
 ```sh
-SDKCONFIG_DEFAULTS='sdkconfig.defaults;sdkconfig.event-vmess-test;sdkconfig.event-vmess-fault-test' \
+SDKCONFIG_DEFAULTS='configs/sdkconfig.defaults;configs/sdkconfig.event-vmess-test;configs/sdkconfig.event-vmess-fault-test' \
   idf.py -B build-event-vmess-fault-test -D SDKCONFIG=sdkconfig.event-vmess-fault-test.generated set-target esp32s3 build
 EVENT_EXPECT_ELASTIC=1 EVENT_BAD_FRAME=1 EVENT_VMESS_BUILD=build-event-vmess-fault-test \
   QEMU_ESP32=/path/to/qemu-system-xtensa python tests/qemu_frame_pool_large_mock_test.py
@@ -75,7 +75,7 @@ FIFO 为每尺寸类别独立；小帧不会借用大型块。保留控制块尚
 压力测试与普通大帧测试分别使用独立的测试构建，不能用于生产烧录：
 
 ```sh
-SDKCONFIG_DEFAULTS='sdkconfig.defaults;sdkconfig.event-vmess-test;sdkconfig.event-vmess-pressure-test' \
+SDKCONFIG_DEFAULTS='configs/sdkconfig.defaults;configs/sdkconfig.event-vmess-test;configs/sdkconfig.event-vmess-pressure-test' \
   idf.py -B build-event-vmess-pressure-test -D SDKCONFIG=sdkconfig.event-vmess-pressure-test.generated set-target esp32s3 build
 EVENT_EXPECT_EVICT=1 EVENT_VMESS_BUILD=build-event-vmess-pressure-test \
   QEMU_ESP32=/path/to/qemu-system-xtensa python tests/qemu_frame_pool_large_mock_test.py

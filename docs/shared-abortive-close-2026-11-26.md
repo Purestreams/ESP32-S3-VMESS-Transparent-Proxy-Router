@@ -23,7 +23,7 @@
 ```sh
 source /tmp/esp-idf/export.sh
 export PATH=/tmp/esp-emu/esp-emu-1.2.0-x86_64-unknown-linux-gnu:/tmp/xray-dist:$PATH
-SDKCONFIG_DEFAULTS='sdkconfig.defaults;sdkconfig.wifi-inject-test;sdkconfig.shared-worker-12-test;sdkconfig.shared-worker-2mss-test;sdkconfig.shared-abort-test' idf.py -B build-shared-abort-test -D SDKCONFIG=/tmp/sdkconfig-shared-abort set-target esp32s3 build
+SDKCONFIG_DEFAULTS='configs/sdkconfig.defaults;configs/sdkconfig.wifi-inject-test;configs/sdkconfig.shared-worker-12-test;configs/sdkconfig.shared-worker-2mss-test;configs/sdkconfig.shared-abort-test' idf.py -B build-shared-abort-test -D SDKCONFIG=/tmp/sdkconfig-shared-abort set-target esp32s3 build
 ABORT_TEST_MODE=frame ABORT_TEST_PCAP=/tmp/shared-abort-frame.pcap python tests/espemu_shared_abort_test.py
 WIFI_TEST_BUILD=build-shared-abort-test SHARED_TEST_SERVICES=1 python tests/espemu_shared_backpressure_test.py
 ```

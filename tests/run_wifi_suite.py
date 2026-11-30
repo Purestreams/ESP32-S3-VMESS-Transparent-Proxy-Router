@@ -83,11 +83,11 @@ def main():
         run('suite-contract-regression',[sys.executable,'-u','tests/test_wifi_suite_contract.py'])
         run('build-production',['idf.py','build'])
         for profile,defaults in (
-            ('wifi-sntp','sdkconfig.defaults;sdkconfig.wifi-sntp-test'),
-            ('wifi-inject','sdkconfig.defaults;sdkconfig.wifi-inject-test'),
-            ('wifi-dns-trace','sdkconfig.defaults;sdkconfig.wifi-inject-test;sdkconfig.wifi-dns-trace-test'),
-            ('wifi-dns-invalid-inject','sdkconfig.defaults;sdkconfig.wifi-inject-test;sdkconfig.dns-invalid-test'),
-            ('wifi-sntp-proxy','sdkconfig.defaults;sdkconfig.wifi-inject-test;sdkconfig.wifi-sntp-test')):
+            ('wifi-sntp','configs/sdkconfig.defaults;configs/sdkconfig.wifi-sntp-test'),
+            ('wifi-inject','configs/sdkconfig.defaults;configs/sdkconfig.wifi-inject-test'),
+            ('wifi-dns-trace','configs/sdkconfig.defaults;configs/sdkconfig.wifi-inject-test;configs/sdkconfig.wifi-dns-trace-test'),
+            ('wifi-dns-invalid-inject','configs/sdkconfig.defaults;configs/sdkconfig.wifi-inject-test;configs/sdkconfig.dns-invalid-test'),
+            ('wifi-sntp-proxy','configs/sdkconfig.defaults;configs/sdkconfig.wifi-inject-test;configs/sdkconfig.wifi-sntp-test')):
             run('build-'+profile,['idf.py','-B','build-'+profile,'-D',f'SDKCONFIG=sdkconfig.{profile}.generated','reconfigure','build'],
                 {'SDKCONFIG_DEFAULTS':defaults})
         run('wifi-provisioning',[sys.executable,'-u','tests/espemu_wifi_test.py'],
@@ -120,11 +120,11 @@ def main():
             run('wifi-public-network',[sys.executable,'-u','tests/espemu_wifi_public_network_test.py'],
                 {'WIFI_TEST_BUILD':'build-wifi-sntp-proxy'},expected_samples=2)
             run('build-wifi-public-sntp',['idf.py','-B','build-wifi-public-sntp','-D','SDKCONFIG=sdkconfig.wifi-public-sntp.generated','reconfigure','build'],
-                {'SDKCONFIG_DEFAULTS':'sdkconfig.defaults;sdkconfig.wifi-inject-test;sdkconfig.wifi-public-sntp-test'})
+                {'SDKCONFIG_DEFAULTS':'configs/sdkconfig.defaults;configs/sdkconfig.wifi-inject-test;configs/sdkconfig.wifi-public-sntp-test'})
             run('wifi-public-sntp-network',[sys.executable,'-u','tests/espemu_wifi_public_network_test.py'],
                 {'WIFI_TEST_BUILD':'build-wifi-public-sntp','WIFI_TEST_PUBLIC_SNTP':'1'},expected_samples=2)
             run('build-wifi-sntp-failover',['idf.py','-B','build-wifi-sntp-failover','-D','SDKCONFIG=sdkconfig.wifi-sntp-failover.generated','reconfigure','build'],
-                {'SDKCONFIG_DEFAULTS':'sdkconfig.defaults;sdkconfig.wifi-inject-test;sdkconfig.wifi-sntp-test;sdkconfig.wifi-dns-trace-test;sdkconfig.wifi-sntp-failover-test'})
+                {'SDKCONFIG_DEFAULTS':'configs/sdkconfig.defaults;configs/sdkconfig.wifi-inject-test;configs/sdkconfig.wifi-sntp-test;configs/sdkconfig.wifi-dns-trace-test;configs/sdkconfig.wifi-sntp-failover-test'})
             run('wifi-sntp-failover',[sys.executable,'-u','tests/espemu_wifi_public_network_test.py'],
                 {'WIFI_TEST_BUILD':'build-wifi-sntp-failover','WIFI_TEST_SNTP_FAILOVER':'1'},expected_samples=2)
         if env.get('PROXY_SUITE_DNS_OUTAGE')=='1':
@@ -138,8 +138,8 @@ def main():
                  'WIFI_TEST_BUILD':'build-wifi-sntp-proxy','WIFI_TEST_LOCAL_SNTP':'1'},expected_samples=2)
         if include_psram:
             for capacity,defaults,flash_size in (
-                ('2','sdkconfig.defaults;sdkconfig.psram2-quad;sdkconfig.wifi-inject-test;sdkconfig.relay4-test','4MB'),
-                ('8','sdkconfig.defaults;sdkconfig.flash8;sdkconfig.psram8-octal;sdkconfig.wifi-inject-test;sdkconfig.relay4-test','8MB')):
+                ('2','configs/sdkconfig.defaults;configs/sdkconfig.psram2-quad;configs/sdkconfig.wifi-inject-test;configs/sdkconfig.relay4-test','4MB'),
+                ('8','configs/sdkconfig.defaults;configs/sdkconfig.flash8;configs/sdkconfig.psram8-octal;configs/sdkconfig.wifi-inject-test;configs/sdkconfig.relay4-test','8MB')):
                 build='build-wifi-psram'+capacity
                 generated='sdkconfig.wifi-psram'+capacity+'-relay4.generated'
                 run('build-wifi-psram'+capacity,['idf.py','-B',build,'-D','SDKCONFIG='+generated,'reconfigure','build'],

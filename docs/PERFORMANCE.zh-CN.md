@@ -35,7 +35,7 @@
 
 ## mailbox=16 正式配置和内存
 
-`sdkconfig.defaults` 和当前顶层 `sdkconfig` 均设置 `CONFIG_LWIP_TCP_RECVMBOX_SIZE=16`，保留 16 KiB TCP 接收窗口和发送缓冲。正式固件已重新编译；`tests/check_production_build.py` 检查至少 16 个槽位，并拒绝 QEMU 性能端口、裸 Relay、阶段计时和 mailbox 跟踪开关。编译和符号排除记录：`test-results/mbox16-validation/production-*-final.log`。
+`configs/sdkconfig.defaults` 和当前顶层 `sdkconfig` 均设置 `CONFIG_LWIP_TCP_RECVMBOX_SIZE=16`，保留 16 KiB TCP 接收窗口和发送缓冲。正式固件已重新编译；`tests/check_production_build.py` 检查至少 16 个槽位，并拒绝 QEMU 性能端口、裸 Relay、阶段计时和 mailbox 跟踪开关。编译和符号排除记录：`test-results/mbox16-validation/production-*-final.log`。
 
 没有 PSRAM 的模拟 Wi-Fi 下，三条并发 TCP Relay 加两个 DNS 查询、四轮测试，TCP／WS 两组最低空闲内部堆分别为 51,220／46,184 字节；结束后分别为 203,624／205,196 字节。活动连接断开后，新 HTTP 和两个 DNS 查询可恢复；32 KiB 双向丢包重传、VMess 认证失败清理、DNS 和 mock 半关闭测试均通过。日志：`test-results/mbox16-validation/`。这只是特定测试负载，未做隔离的每 socket 增量内存测量或实机验证。
 

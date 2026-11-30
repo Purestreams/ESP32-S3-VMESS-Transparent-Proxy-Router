@@ -52,11 +52,11 @@ PCB 快照仅在 `CONFIG_PROXY_SHARED_PCB_DIAGNOSTICS` 的注入测试构建启�
 准备 `dnsmasq`、支持 netem 的 `tc`、Espressif QEMU 以及允许用户网络命名空间的 Linux。以下命令只在隔离的用户/网络命名空间中创建 TAP 和队列规则；不要在宿主实际网络接口上执行队列修改。
 
 ```sh
-SDKCONFIG_DEFAULTS='sdkconfig.defaults;sdkconfig.network-benchmark;sdkconfig.shared-worker-2mss-test' \
+SDKCONFIG_DEFAULTS='configs/sdkconfig.defaults;configs/sdkconfig.network-benchmark;configs/sdkconfig.shared-worker-2mss-test' \
   idf.py -B build-raw-rtt-2mss -D SDKCONFIG=sdkconfig.raw-rtt-2mss.generated set-target esp32s3 build
-SDKCONFIG_DEFAULTS='sdkconfig.defaults;sdkconfig.network-benchmark;sdkconfig.shared-worker-4mss-test' \
+SDKCONFIG_DEFAULTS='configs/sdkconfig.defaults;configs/sdkconfig.network-benchmark;configs/sdkconfig.shared-worker-4mss-test' \
   idf.py -B build-raw-rtt-4mss -D SDKCONFIG=sdkconfig.raw-rtt-4mss.generated set-target esp32s3 build
-SDKCONFIG_DEFAULTS='sdkconfig.defaults;sdkconfig.network-benchmark' \
+SDKCONFIG_DEFAULTS='configs/sdkconfig.defaults;configs/sdkconfig.network-benchmark' \
   idf.py -B build-raw-rtt-16k -D SDKCONFIG=sdkconfig.raw-rtt-16k.generated set-target esp32s3 build
 QEMU_ESP32=/path/to/qemu-system-xtensa TC=/path/to/tc \
   unshare -Urn python tests/benchmark_tcp_rtt_tap.py --output /tmp/esp-tcp-rtt

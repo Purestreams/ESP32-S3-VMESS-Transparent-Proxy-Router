@@ -20,6 +20,12 @@ case "$profile" in
   hardware-lab) layers='sdkconfig.defaults;sdkconfig.defaults.experimental;sdkconfig.shared-hardware-abort' ;;
   *) printf 'Usage: %s {production|experimental|simulation|simulation-nopsram|simulation-direct-dns-test|simulation-timewait-test|hardware-no-psram|hardware-psram-2m|hardware-psram-2m-perf|simulation-n16r8|simulation-low-memory|simulation-heap-guard|simulation-heap-forensics|hardware-lab}\n' "$0" >&2; exit 2 ;;
 esac
+prefixed=
+IFS=';' read -ra parts <<< "$layers"
+for part in "${parts[@]}"; do
+  prefixed+="${prefixed:+;}configs/${part}"
+done
+layers=$prefixed
 mkdir -p build-profiles
 export SDKCONFIG_DEFAULTS="$layers"
 if [[ -f "build-profiles/sdkconfig.$profile" ]]; then

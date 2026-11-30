@@ -54,7 +54,7 @@
 复现示例（环境内需可用 ESP-IDF、ESP-EMU 和 Xray）：
 
 ```sh
-SDKCONFIG_DEFAULTS='sdkconfig.defaults;sdkconfig.wifi-inject-test;sdkconfig.shared-worker-12-test;sdkconfig.shared-worker-2mss-test' \
+SDKCONFIG_DEFAULTS='configs/sdkconfig.defaults;configs/sdkconfig.wifi-inject-test;configs/sdkconfig.shared-worker-12-test;configs/sdkconfig.shared-worker-2mss-test' \
   idf.py -B build-shared-worker-2mss-test -D SDKCONFIG=sdkconfig.shared-worker-2mss-test.generated set-target esp32s3 build
 SHARED_TEST_CLIENTS=12 SHARED_TEST_SLOW=4 SHARED_TEST_PCAP=/tmp/shared-f.pcap \
   WIFI_TEST_BUILD=build-shared-worker-2mss-test ESP_EMU=/path/to/esp-emu XRAY=/path/to/xray \

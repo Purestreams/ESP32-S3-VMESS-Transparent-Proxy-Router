@@ -20,7 +20,7 @@ ESP-IDF 5.4.2、ESP-EMU 模拟 Wi-Fi、AP IPv4 包注入、宿主机 Xray。没�
 构建实验固件：
 
 ```sh
-SDKCONFIG_DEFAULTS='sdkconfig.defaults;sdkconfig.wifi-inject-test;sdkconfig.shared-worker-12-test' \
+SDKCONFIG_DEFAULTS='configs/sdkconfig.defaults;configs/sdkconfig.wifi-inject-test;configs/sdkconfig.shared-worker-12-test' \
   idf.py -B build-shared-worker-12-test -D SDKCONFIG=sdkconfig.shared-worker-12-test.generated set-target esp32s3 build
 ESP_EMU=/path/to/esp-emu XRAY=/path/to/xray WIFI_TEST_BUILD=build-shared-worker-12-test \
   WIFI_EXPECT_SHARED=1 PROXY_STRESS_MODES=T PROXY_STRESS_ROUNDS=1 \

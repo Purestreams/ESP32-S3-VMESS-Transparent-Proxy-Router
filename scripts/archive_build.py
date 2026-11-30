@@ -38,8 +38,8 @@ with tarfile.open(snapshot,'w:gz') as tar:
         path=root/name
         if path.exists():
             tar.add(path,arcname=name,filter=lambda item:None if '__pycache__' in item.name or item.name.endswith('.pyc') else item)
-    for path in sorted(root.glob('sdkconfig.*')):
-        if path.is_file() and '.generated' not in path.name:tar.add(path,arcname=path.name)
+    for path in sorted((root/'configs').glob('sdkconfig.*')):
+        if path.is_file() and '.generated' not in path.name:tar.add(path,arcname=f'configs/{path.name}')
 hashes[snapshot.name]=hashlib.sha256(snapshot.read_bytes()).hexdigest()
 def git(args,cwd):
     return subprocess.run(['git',*args],cwd=cwd,text=True,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,check=False).stdout.strip()

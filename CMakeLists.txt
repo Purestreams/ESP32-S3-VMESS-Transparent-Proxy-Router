@@ -1,4 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
+# Checked-in defaults live in configs/. A profile build sets SDKCONFIG_DEFAULTS itself.
+if(NOT DEFINED SDKCONFIG_DEFAULTS AND "$ENV{SDKCONFIG_DEFAULTS}" STREQUAL "")
+    set(SDKCONFIG_DEFAULTS "${CMAKE_CURRENT_LIST_DIR}/configs/sdkconfig.defaults")
+endif()
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(esp32_transparent_proxy)
 

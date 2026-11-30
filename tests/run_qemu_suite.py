@@ -88,7 +88,7 @@ def main():
         run('build-production',['idf.py','reconfigure','build'],env)
         run('production-build-check',[sys.executable,str(ROOT/'tests/check_production_build.py')],env)
         for profile in PROFILES:
-            profile_env=env.copy();profile_env['SDKCONFIG_DEFAULTS']=f'sdkconfig.defaults;sdkconfig.{profile}'
+            profile_env=env.copy();profile_env['SDKCONFIG_DEFAULTS']=f'configs/sdkconfig.defaults;configs/sdkconfig.{profile}'
             run('build-'+profile,['idf.py','-B','build-'+profile,'-D',f'SDKCONFIG=sdkconfig.{profile}.generated','reconfigure','build'],profile_env)
         for test in TESTS:run(Path(test).stem,[sys.executable,'-u',str(ROOT/'tests'/test)],env)
         run('qemu_duplex_loss',[sys.executable,'-u',str(ROOT/'tests/qemu_duplex_test.py')],
@@ -100,7 +100,7 @@ def main():
                 run('v2ray-'+Path(name).stem,[sys.executable,'-u',str(ROOT/'tests'/name)],v2ray_env)
         if env.get('PROXY_SUITE_REF')=='1':
             run('build-relay-ref',['idf.py','-B','build-relay-ref-test','-D','SDKCONFIG=sdkconfig.relay-ref-test.generated','reconfigure','build'],
-                dict(env,SDKCONFIG_DEFAULTS='sdkconfig.defaults;sdkconfig.relay-test;sdkconfig.relay-ref-test'))
+                dict(env,SDKCONFIG_DEFAULTS='configs/sdkconfig.defaults;configs/sdkconfig.relay-test;configs/sdkconfig.relay-ref-test'))
             ref_env=dict(env,PROXY_TEST_BUILD='build-relay-ref-test',PROXY_TEST_REQUIRE_REF='1')
             for name in ('qemu_transparent_relay_test.py','qemu_dns_relay_test.py','qemu_dns_failure_soak_test.py'):
                 run('ref-'+Path(name).stem,[sys.executable,'-u',str(ROOT/'tests'/name)],ref_env)
