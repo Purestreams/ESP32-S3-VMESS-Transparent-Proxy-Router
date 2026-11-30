@@ -2,7 +2,8 @@
 
 # ESP32-S3 VMess 透明代理
 
-跑在 ESP32-S3 上的 VMess 透明代理，STA 连上游 Wi-Fi，同时开热点，设备连上就能用
+基于 ESP32-S3 实现的 VMess 透明代理软路由，可用于IOT设备回国/出境（eg. 拓竹 3D打印机 扫地机器人 石头 等）。 通过STA 连上游 Wi-Fi，同时开热点，设备连上就能用。
+目前基于2MB PSRAM版本，目标代理速度2-4Mbps, tcp最大连接数12。
 
 [![Release](https://img.shields.io/github/v/release/Purestreams/ESP32-S3-VMESS-Transparent-Proxy-Router?style=flat-square)](https://github.com/Purestreams/ESP32-S3-VMESS-Transparent-Proxy-Router/releases)
 [![Downloads](https://img.shields.io/github/downloads/Purestreams/ESP32-S3-VMESS-Transparent-Proxy-Router/total?style=flat-square)](https://github.com/Purestreams/ESP32-S3-VMESS-Transparent-Proxy-Router/releases)
@@ -13,9 +14,11 @@
 
 ## 简介
 
-ESP32-S3 连上游 Wi-Fi，同时开出 SoftAP。热点上的外网 IPv4 TCP 走 VMess AEAD（AES-128-GCM），DNS 也走隧道，NTP 可以直接出去。管理页在 `http://192.168.4.1`，没有登录密码。
+ESP32-S3 连上游 Wi-Fi，同时开出 SoftAP。热点上的外网 IPv4 TCP 走 VMess AEAD（AES-128-GCM），DNS 也走隧道，NTP 可以直接出去。管理页在 `http://192.168.4.1`，无须登录密码。
 
-现在用的板子是 4 MB Flash + 2 MB 四线 PSRAM（AP_3v3）。N16R8（16 MB Flash、8 MB 八线 PSRAM）不要刷这些包。
+于 4 MB Flash + 2 MB 四线 PSRAM（AP_3v3）上测试。
+<img width="1500" height="1492" alt="image" src="https://github.com/user-attachments/assets/356693ce-f00a-4e64-8943-d17b40a94df6" />
+
 
 ## 功能特性
 
@@ -108,9 +111,7 @@ esptool.py --chip esp32s3 -p /dev/ttyACM0 -b 460800 \
 
 - 只处理 IPv4，最多 12 条 TCP。没有 OTA 双分区；
 - VMess 分块计数用完会断开；
-- 性能版：一次处理 8192 字节（原来 1024），帧池 256 KB（原来约 44 KB），大帧槽 12 个（原来 2 个），窗口 5760（原来 2880），发送缓冲 11520（原来 5760），MSS 1440；
-- 窗口限制下的吞吐按 `窗口 × 8 / 往返时间` 估算：80 ms 时单方向大约 0.29 Mbps 到 0.58 Mbps，20 ms 时大约 1.2 Mbps 到 2.3 Mbps。这是算出来的，不是 iperf。延迟很短时先碰到 Wi-Fi 和加密；
-- `docs/` 是当时的仿真记录。测试入口是 `tests/run_qemu_suite.py`、`tests/run_wifi_suite.py`。
+
 
 ## 致谢
 
