@@ -1,0 +1,48 @@
+{
+  "scope": "isolated network namespace; QEMU OpenETH raw TCP via TAP; host-to-ESP packet delay/loss only; no VMess, AP, Wi-Fi or physical hardware",
+  "payload_bytes": 65536,
+  "repeats": 1,
+  "loss_percent_one_way": 1.0,
+  "cases": [
+    {
+      "profile": "2mss",
+      "netem_one_way_ms": 100,
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 2.5301,
+      "mbps": 0.2072,
+      "host_tcp_rtt_ms": 104.49,
+      "host_tcp_retransmits": 0
+    },
+    {
+      "profile": "2mss",
+      "netem_one_way_ms": 100,
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 2.3177,
+      "mbps": 0.2262,
+      "host_tcp_rtt_ms": 100.919,
+      "host_tcp_retransmits": 0
+    },
+    {
+      "profile": "4mss",
+      "netem_one_way_ms": 100,
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 2.147,
+      "mbps": 0.2442,
+      "host_tcp_rtt_ms": 106.479,
+      "host_tcp_retransmits": 3
+    },
+    {
+      "profile": "4mss",
+      "netem_one_way_ms": 100,
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 1.2539,
+      "mbps": 0.4181,
+      "host_tcp_rtt_ms": 102.0,
+      "host_tcp_retransmits": 0
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "scope": "isolated network namespace; QEMU OpenETH raw TCP via TAP; host-to-ESP packet delay/loss only; no VMess, AP, Wi-Fi or physical hardware",
+  "payload_bytes": 65536,
+  "repeats": 1,
+  "loss_percent_one_way": 1.0,
+  "netem_seed": 42,
+  "cases": [
+    {
+      "profile": "2mss",
+      "netem_one_way_ms": 100,
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 2.9521,
+      "mbps": 0.1776,
+      "host_tcp_rtt_ms": 105.643,
+      "host_tcp_retransmits": 2,
+      "observed_qdisc_drops": 1
+    },
+    {
+      "profile": "2mss",
+      "netem_one_way_ms": 100,
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 2.3285,
+      "mbps": 0.2252,
+      "host_tcp_rtt_ms": 100.872,
+      "host_tcp_retransmits": 0,
+      "observed_qdisc_drops": 0
+    },
+    {
+      "profile": "4mss",
+      "netem_one_way_ms": 100,
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 2.758,
+      "mbps": 0.1901,
+      "host_tcp_rtt_ms": 107.929,
+      "host_tcp_retransmits": 6,
+      "observed_qdisc_drops": 1
+    },
+    {
+      "profile": "4mss",
+      "netem_one_way_ms": 100,
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 1.2548,
+      "mbps": 0.4178,
+      "host_tcp_rtt_ms": 100.793,
+      "host_tcp_retransmits": 0,
+      "observed_qdisc_drops": 0
+    }
+  ]
+}

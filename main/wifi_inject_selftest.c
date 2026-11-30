@@ -2,6 +2,7 @@
 #if CONFIG_PROXY_WIFI_INJECT_SELFTEST
 #include <arpa/inet.h>
 #include <errno.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdatomic.h>
@@ -17,8 +18,135 @@
 #include "freertos/queue.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
+#include "esp_debug_helpers.h"
+#include "esp_cpu_utils.h"
+#include "esp_rom_sys.h"
 #include "lwip/ip4.h"
+#include "lwip/memp.h"
+#include "lwip/tcp.h"
 #include "lwip/tcpip.h"
+#if CONFIG_PROXY_TCP_PCB_FREE_TRACE
+void __real_memp_free(memp_t type, void *mem);
+void *__real_memp_malloc(memp_t type);
+/* Fixed tables only. A free is a duplicate only when this address was already
+ * freed and has not been returned by malloc since. The real free still runs. */
+#define PCB_LIVE 128
+#define PCB_RING 512
+struct pcb_life {
+    void *addr;
+    uint32_t generation;
+    uint32_t alloc_pc;
+    uint32_t free_pc;
+    uint32_t sequence;
+    TaskHandle_t alloc_task;
+    TaskHandle_t free_task;
+    void *netconn;
+    uint16_t local_port;
+    uint16_t remote_port;
+    uint32_t rcv_wnd;
+    uint16_t tcp_flags;
+    uint8_t state;
+    uint8_t reused;
+};
+static struct pcb_life pcb_live[PCB_LIVE];
+static struct pcb_life pcb_ring[PCB_RING];
+static unsigned pcb_ring_next;
+static uint32_t pcb_generation, pcb_sequence;
+static uint32_t pcb_live_full, pcb_ring_overwrites, pcb_untracked_free, pcb_duplicate, pcb_missed_free;
+static uint32_t normalize_pc(uint32_t caller) {
+    if (caller & 0x80000000) caller=(caller & 0x3fffffff) | 0x40000000;
+    return caller;
+}
+static int live_find(void *addr) {
+    for (int i=0;i<PCB_LIVE;i++) if (pcb_live[i].addr==addr) return i;
+    return -1;
+}
+static void mark_reused(void *addr) {
+    for (unsigned i=0;i<PCB_RING;i++) if (pcb_ring[i].addr==addr) pcb_ring[i].reused=1;
+}
+static int newest_unreused(void *addr, struct pcb_life *out) {
+    int found=-1; uint32_t best=0;
+    for (unsigned i=0;i<PCB_RING;i++) if (pcb_ring[i].addr==addr && !pcb_ring[i].reused && pcb_ring[i].sequence>=best) {
+        best=pcb_ring[i].sequence; found=(int)i;
+    }
+    if (found<0) return 0;
+    *out=pcb_ring[found];
+    return 1;
+}
+static void capture_pcs(uint32_t out[8]) {
+    esp_backtrace_frame_t frame;
+    esp_backtrace_get_start(&frame.pc,&frame.sp,&frame.next_pc);
+    for (int i=0;i<8;i++) {
+        out[i]=esp_cpu_process_stack_pc(frame.pc);
+        if (!esp_backtrace_get_next_frame(&frame)) { while (++i<8) out[i]=0; return; }
+    }
+}
+static void push_ring(const struct pcb_life *life) {
+    if (pcb_ring[pcb_ring_next].addr) pcb_ring_overwrites++;
+    pcb_ring[pcb_ring_next]=*life;
+    pcb_ring[pcb_ring_next].reused=0;
+    pcb_ring_next=(pcb_ring_next+1)%PCB_RING;
+}
+void *__wrap_memp_malloc(memp_t type) {
+    void *mem=__real_memp_malloc(type);
+    if (type==MEMP_TCP_PCB && mem) {
+        mark_reused(mem);
+        int slot=live_find(mem);
+        if (slot>=0) pcb_missed_free++;
+        else {
+            slot=-1;
+            for (int i=0;i<PCB_LIVE;i++) if (!pcb_live[i].addr) { slot=i; break; }
+        }
+        if (slot<0) pcb_live_full++;
+        else {
+            memset(&pcb_live[slot],0,sizeof(pcb_live[slot]));
+            pcb_live[slot].addr=mem;
+            pcb_live[slot].generation=++pcb_generation;
+            pcb_live[slot].alloc_pc=normalize_pc((uint32_t)__builtin_return_address(0));
+            pcb_live[slot].sequence=++pcb_sequence;
+            pcb_live[slot].alloc_task=xTaskGetCurrentTaskHandle();
+        }
+    }
+    return mem;
+}
+void __wrap_memp_free(memp_t type, void *mem) {
+    if (type==MEMP_TCP_PCB && mem) {
+        uint32_t caller=normalize_pc((uint32_t)__builtin_return_address(0));
+        int slot=live_find(mem);
+        if (slot>=0) {
+            const struct tcp_pcb *pcb=mem;
+            pcb_live[slot].free_pc=caller;
+            pcb_live[slot].free_task=xTaskGetCurrentTaskHandle();
+            pcb_live[slot].netconn=pcb->callback_arg;
+            pcb_live[slot].local_port=pcb->local_port;
+            pcb_live[slot].remote_port=pcb->remote_port;
+            pcb_live[slot].rcv_wnd=pcb->rcv_wnd;
+            pcb_live[slot].tcp_flags=pcb->flags;
+            pcb_live[slot].state=(uint8_t)pcb->state;
+            pcb_live[slot].sequence=++pcb_sequence;
+            push_ring(&pcb_live[slot]);
+            pcb_live[slot].addr=NULL;
+        } else {
+            struct pcb_life prev;
+            if (newest_unreused(mem,&prev)) {
+                uint32_t now[8]; capture_pcs(now);
+                pcb_duplicate++;
+                esp_rom_printf("pcb duplicate %p gen %u alloc %08x free %08x now %08x state %u ports %u %u wnd %u flags %04x netconn %p seq %u\n",
+                    mem,prev.generation,prev.alloc_pc,prev.free_pc,caller,(unsigned)prev.state,
+                    (unsigned)prev.local_port,(unsigned)prev.remote_port,(unsigned)prev.rcv_wnd,
+                    (unsigned)prev.tcp_flags,prev.netconn,prev.sequence);
+                esp_rom_printf("tasks alloc %s free %s now %s counts dup %u untracked %u live_full %u ring_over %u missed %u\nnow",
+                    prev.alloc_task?pcTaskGetName(prev.alloc_task):"-",
+                    prev.free_task?pcTaskGetName(prev.free_task):"-",
+                    pcTaskGetName(NULL),pcb_duplicate,pcb_untracked_free,pcb_live_full,pcb_ring_overwrites,pcb_missed_free);
+                for (int n=0;n<8;n++) esp_rom_printf(" %08x", now[n]);
+                esp_rom_printf("\n");
+            } else pcb_untracked_free++;
+        }
+    }
+    __real_memp_free(type, mem);
+}
+#endif
 #include "wifi_manager.h"
 #include "transparent_proxy.h"
 #include "dns_proxy.h"

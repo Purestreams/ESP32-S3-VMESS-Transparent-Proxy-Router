@@ -1,0 +1,10 @@
+# 2 MiB PSRAM performance profile. Layer after sdkconfig.hardware-psram-2m.
+# Payload buffers move to PSRAM. The TCP window only doubles, because the
+# window itself still occupies internal RAM.
+CONFIG_PROXY_SHARED_UP_CHUNK=8192
+CONFIG_PROXY_FRAME_POOL_BUDGET=262144
+CONFIG_PROXY_FRAME_POOL_SMALL=12
+CONFIG_PROXY_FRAME_POOL_MEDIUM=12
+CONFIG_PROXY_FRAME_POOL_LARGE=12
+CONFIG_LWIP_TCP_WND_DEFAULT=5760
+CONFIG_LWIP_TCP_SND_BUF_DEFAULT=11520

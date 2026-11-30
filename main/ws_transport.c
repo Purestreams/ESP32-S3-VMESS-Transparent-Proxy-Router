@@ -8,6 +8,11 @@
 #include <strings.h>
 #include <sys/socket.h>
 #include "esp_random.h"
+#if CONFIG_PROXY_TEST_WS_PSRAM_HANDSHAKE
+#include "esp_heap_caps.h"
+#include "esp_memory_utils.h"
+#include "esp_log.h"
+#endif
 #include "esp_timer.h"
 #include "mbedtls/base64.h"
 #include "mbedtls/sha1.h"
@@ -145,7 +150,13 @@ int ws_handshake(ws_transport_t *ws, int fd, const char *host, const char *path)
     int n = snprintf(concat, sizeof(concat), "%s258EAFA5-E914-47DA-95CA-C5AB0DC85B11", key);
     if (n != 60 || mbedtls_sha1((const unsigned char *)concat, n, digest) ||
         mbedtls_base64_encode((unsigned char *)expected, sizeof(expected), &out, digest, sizeof(digest))) goto fail;
-    char *buf = malloc(WS_HEADER_LIMIT + 1);
+#if CONFIG_PROXY_TEST_WS_PSRAM_HANDSHAKE
+    char *buf=heap_caps_malloc(WS_HEADER_LIMIT+1,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
+    if (!buf) buf=malloc(WS_HEADER_LIMIT+1);
+    if (buf) ESP_LOGI("ws_test","handshake buffer=%s bytes=%u",esp_ptr_external_ram(buf)?"PSRAM":"internal",WS_HEADER_LIMIT+1);
+#else
+    char *buf=malloc(WS_HEADER_LIMIT+1);
+#endif
     if (!buf) goto fail;
     n = snprintf(buf, WS_HEADER_LIMIT + 1, "GET %s HTTP/1.1\r\nHost: %s\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\n\r\n", path, host, key);
     if (n < 0 || n > WS_HEADER_LIMIT || write_all(fd, buf, n)) goto fail_buf;

@@ -1,0 +1,3 @@
+# Simulator-only: direct-mode DNS goes to the host UDP fixture port.
+CONFIG_PROXY_TEST_DIRECT_DNS_PORT=19153
+CONFIG_PROXY_DNS_RESOLVER="10.0.2.1"

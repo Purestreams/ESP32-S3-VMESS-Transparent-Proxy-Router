@@ -1,5 +1,6 @@
 #include "dns_proxy.h"
 #include "dns_resolver.h"
+#include "proxy_mode.h"
 #include "vmess_client.h"
 #include "gateway.h"
 #include <stdbool.h>
@@ -7,6 +8,10 @@
 #include <stdatomic.h>
 #include "sdkconfig.h"
 #include <stdlib.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <unistd.h>
+#include <arpa/inet.h>
 #include <string.h>
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
@@ -16,7 +21,7 @@
 #include "lwip/tcpip.h"
 #define DNS_QUEUE_DEPTH 8
 #define DNS_WORKERS 2
-struct dns_job { struct netif *netif; uint32_t client, server; uint16_t port, len, udp_limit, question_end; uint8_t data[DNS_PROXY_MAX_MESSAGE]; };
+struct dns_job { struct netif *netif; uint32_t client, server; uint16_t port, len, udp_limit, question_end; bool direct; uint8_t data[DNS_PROXY_MAX_MESSAGE]; };
 static QueueHandle_t queue;
 static TaskHandle_t workers[DNS_WORKERS];
 static const proxy_settings_t *settings;
@@ -123,12 +128,42 @@ static bool response_matches(const uint8_t *header,const uint8_t *question,
     }
     return false;
 }
+/* Direct mode retains the local DHCP DNS address but sends DNS via the STA
+ * without VMess. Connected UDP sockets also filter unexpected senders. */
+static bool direct_query(struct dns_job *j,uint32_t address) {
+    int fd=socket(AF_INET,SOCK_DGRAM,0);if(fd<0)return false;
+    struct timeval timeout={.tv_sec=5};
+#if CONFIG_PROXY_WIFI_INJECT_SELFTEST
+    const uint16_t port=CONFIG_PROXY_TEST_DIRECT_DNS_PORT;
+#else
+    const uint16_t port=53;
+#endif
+    struct sockaddr_in server={.sin_family=AF_INET,.sin_port=htons(port),.sin_addr.s_addr=htonl(address)};
+    uint8_t original[259],id[2]={j->data[0],j->data[1]},opcode=j->data[2]&0x78;
+    size_t qlen=j->question_end-12;memcpy(original,j->data+12,qlen);
+    bool ok=false;
+    if (setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,&timeout,sizeof(timeout))==0 &&
+        connect(fd,(struct sockaddr *)&server,sizeof(server))==0 && send(fd,j->data,j->len,0)==j->len) {
+        ssize_t n=recv(fd,j->data,sizeof(j->data),0);
+        if (n>=12+(ssize_t)qlen && j->data[0]==id[0] && j->data[1]==id[1] && response_matches(j->data,j->data+12,original,qlen,opcode)) {
+            if (n>j->udp_limit || n==(ssize_t)sizeof(j->data)) truncate_response(j);
+            else j->len=(uint16_t)n;
+            ok=true;
+        }
+    }
+    close(fd);return ok;
+}
 static void dns_worker(void *arg) {
     (void)arg; uint32_t address=resolver_address;
     const uint8_t resolver[4]={address>>24,address>>16,address>>8,address};
     for (;;) {
         struct dns_job *j=NULL;
         if (xQueueReceive(queue,&j,portMAX_DELAY)!=pdTRUE) continue;
+        if (j->direct) {
+            if (direct_query(j,address)) { if (tcpip_callback(send_response,j)!=ERR_OK) free(j); }
+            else free(j);
+            RECORD_DNS_STACK();continue;
+        }
         uint8_t id[2]={j->data[0],j->data[1]}, lenbuf[2]={(uint8_t)(j->len>>8),(uint8_t)j->len};
         uint8_t original_question[259], response_question[259];
         size_t question_len=j->question_end-12;
@@ -177,7 +212,7 @@ void dns_proxy_abort_start(void) {
 int dns_proxy_enqueue(struct netif *netif,uint32_t client,uint16_t port,uint32_t server,const struct pbuf *p,uint16_t offset,uint16_t len) {
     if (!queue || !netif || !p || len<12 || len>DNS_PROXY_MAX_MESSAGE) return -1;
     struct dns_job *j=malloc(sizeof(*j)); if (!j) return -1;
-    j->netif=netif; j->client=client; j->port=port; j->server=server; j->len=len;
+    j->direct=!proxy_mode_enabled(); j->netif=netif; j->client=client; j->port=port; j->server=server; j->len=len;
     if (pbuf_copy_partial(p,j->data,len,offset)!=len || !query_limits(j) || xQueueSend(queue,&j,0)!=pdTRUE) { free(j); return -1; }
     return 0;
 }

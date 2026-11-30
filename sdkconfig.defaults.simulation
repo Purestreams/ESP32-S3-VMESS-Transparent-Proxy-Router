@@ -1,0 +1,4 @@
+# Layer after sdkconfig.defaults.experimental; never flash this test profile.
+CONFIG_PROXY_WIFI_INJECT_SELFTEST=y
+CONFIG_PROXY_SHARED_ABORTIVE_CLOSE_TEST=y
+CONFIG_LWIP_CHECK_THREAD_SAFETY=y

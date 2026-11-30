@@ -1,0 +1,2 @@
+# Simulator-only loopback test: TIME_WAIT PCB reclamation with unread EOF.
+CONFIG_PROXY_TEST_TIMEWAIT_UNREAD=y

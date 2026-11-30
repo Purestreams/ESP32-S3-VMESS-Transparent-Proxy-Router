@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check active relay resources after a simulated STA disconnection."""
 import json
+import os
 from pathlib import Path
 import socket
 import struct
@@ -12,8 +13,10 @@ import espemu_wifi_test as wifi
 import qemu_transparent_relay_test as base
 import qemu_relay_concurrency_test as stress
 import qemu_dns_relay_test as dns
+from espemu_shared_backpressure_test import clock_fixture
 
-ROOT=Path(__file__).resolve().parents[1];BUILD=ROOT/'build-wifi-inject'
+ROOT=Path(__file__).resolve().parents[1];BUILD=ROOT/os.environ.get('WIFI_TEST_BUILD','build-wifi-inject')
+FLASH_SIZE=os.environ.get('WIFI_TEST_FLASH_SIZE','4MB');PSRAM=os.environ.get('WIFI_TEST_PSRAM','')
 base.SRC=socket.inet_aton('192.168.4.3')
 dns.SRC=base.SRC
 
@@ -28,8 +31,8 @@ def run(mode,temp):
     config['outbounds'].append({'tag':'dns','protocol':'freedom','settings':{'redirect':'127.0.0.1:19005','finalRules':[{'action':'allow'}]}})
     config['routing']={'rules':[{'type':'field','ip':['223.5.5.5/32'],'port':'53','outboundTag':'dns'}]}
     cfg=temp/'xray.json';cfg.write_text(json.dumps(config));flash=temp/f'{mode}.bin';logpath=temp/'firmware.log';xlogpath=temp/'xray.log'
-    subprocess.run(['esptool.py','--chip','esp32s3','merge_bin','-o',str(flash),'--fill-flash-size','4MB','0x0',str(BUILD/'bootloader/bootloader.bin'),'0x8000',str(BUILD/'partition_table/partition-table.bin'),'0x10000',str(BUILD/'esp32_transparent_proxy.bin')],check=True)
-    with base.make_listener(19003) as target,base.make_listener(19004) as bridge,base.make_listener(19005) as dns_target,logpath.open('wb') as log,xlogpath.open('wb') as xlog:
+    subprocess.run(['esptool.py','--chip','esp32s3','merge_bin','-o',str(flash),'--fill-flash-size',FLASH_SIZE,'0x0',str(BUILD/'bootloader/bootloader.bin'),'0x8000',str(BUILD/'partition_table/partition-table.bin'),'0x10000',str(BUILD/'esp32_transparent_proxy.bin')],check=True)
+    with clock_fixture() as local_sntp,base.make_listener(19003) as target,base.make_listener(19004) as bridge,base.make_listener(19005) as dns_target,logpath.open('wb') as log,xlogpath.open('wb') as xlog:
         ready=threading.Semaphore(0);release=threading.Event();errors=[]
         def server():
             clients=[]
@@ -75,11 +78,13 @@ def run(mode,temp):
         dns_worker=threading.Thread(target=dns_server,daemon=True);dns_worker.start()
         xray=subprocess.Popen([base.XRAY,'run','-config',str(cfg)],stdout=xlog,stderr=subprocess.STDOUT);proc=None
         try:
-            proc=subprocess.Popen([wifi.EMU,'--chip','esp32s3','--firmware',str(flash),'--net',f'user,net=10.0.2.0/24,hostfwd=tcp:127.0.0.1:{webport}-:80','--wifi-ssid','myssid','--wifi-password','mypassword','--wifi-fw-ap-password','configure-me','--save-state'],stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
+            cmd=[wifi.EMU,'--chip','esp32s3','--firmware',str(flash),'--net',f'user,net=10.0.2.0/24,hostfwd=tcp:127.0.0.1:{webport}-:80','--wifi-ssid','myssid','--wifi-password','mypassword','--wifi-fw-ap-password','','--save-state']
+            if PSRAM:cmd+=['--psram-size',PSRAM]
+            proc=subprocess.Popen(cmd,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
             wifi.wait_for(webport,proc,'/api/config',lambda c:True)
             node=dict(wifi.CONFIG,port=19002 if mode=='W' else 19001,transport='ws' if mode=='W' else 'tcp',path='/vmess',host='example.test')
             assert b'Saved' in wifi.request(webport,'/api/config',node)
-            baseline=wifi.wait_for(webport,proc,'/api/status',lambda s:s.get('sta_connected') and s.get('napt_enabled'),timeout=90)
+            baseline=wifi.wait_for(webport,proc,'/api/status',lambda s:s.get('sta_connected') and s.get('napt_enabled') and (not local_sntp or s.get('time_synced')),timeout=90)
             assert b'Bridge starting' in wifi.request(webport,'/api/test/bridge-start',{})
             with bridge.accept()[0] as c:
                 c.settimeout(20);c.sendall(int(time.time()).to_bytes(8,'big'))
@@ -135,7 +140,9 @@ def run(mode,temp):
             next_worker.join(10)
             if next_worker.is_alive() or errors:raise AssertionError(f'new HTTP target: {errors}')
             after=wifi.wait_for(webport,proc,'/api/status',lambda s:s.get('forwarded_connections')==4 and s.get('active_connections')==0)
-            print(json.dumps({'mode':mode,'result':'PASS','baseline_heap':baseline['free_heap'],'active_heap':active['free_heap'],'recovered_heap':restored['free_heap'],'new_connection_forwarded':after['forwarded_connections']==4,'dns_workers_recovered':2,'scope':'Wi-Fi simulation; three active relays and two held DNS workers at STA disconnect; new HTTP and two concurrent DNS queries after reconnect; no physical RF'}))
+            print(json.dumps({'mode':mode,'result':'PASS','baseline_heap':baseline['free_heap'],'active_heap':active['free_heap'],'recovered_heap':restored['free_heap'],
+                'baseline_internal':baseline.get('internal_heap_free'),'active_internal':active.get('internal_heap_free'),
+                'recovered_internal':restored.get('internal_heap_free'),'recovered_largest':restored.get('internal_heap_largest'),'new_connection_forwarded':after['forwarded_connections']==4,'dns_workers_recovered':2,'scope':'Wi-Fi simulation; three active relays and two held DNS workers at STA disconnect; new HTTP and two concurrent DNS queries after reconnect; no physical RF'}))
         except BaseException:
             log.flush();xlog.flush();print(logpath.read_text(errors='replace')[-9000:]);print(xlogpath.read_text(errors='replace')[-3000:]);raise
         finally:
@@ -151,5 +158,5 @@ def run(mode,temp):
 
 def main():
     with tempfile.TemporaryDirectory(prefix='esp32-active-disconnect-') as d:
-        for mode in ('T','W'):run(mode,Path(d))
+        for mode in os.environ.get('PROXY_TEST_MODES','TW'):run(mode,Path(d))
 if __name__=='__main__':main()

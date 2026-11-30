@@ -50,7 +50,7 @@ def main():
             with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as probe:probe.sendto(b'fixture',('127.0.0.1',123))
             assert udp.recvfrom(32)[0]==b'fixture'
             proc=subprocess.Popen([wifi.EMU,'--chip','esp32s3','--firmware',str(flash),'--net',f'user,net=10.0.2.0/24,hostfwd=tcp:127.0.0.1:{web}-:80',
-                                   '--wifi-ssid','myssid','--wifi-password','mypassword','--wifi-fw-ap-password','configure-me','--save-state'],
+                                   '--wifi-ssid','myssid','--wifi-password','mypassword','--wifi-fw-ap-password','','--save-state'],
                                   stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT)
             try:
                 wifi.wait_for(web,proc,'/api/config',lambda c:True)

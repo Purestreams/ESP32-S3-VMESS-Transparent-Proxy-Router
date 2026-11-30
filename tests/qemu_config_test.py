@@ -67,25 +67,22 @@ def main():
             proc = subprocess.Popen(qemu_command,stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
             try:
                 initial = wait_config(port, proc, lambda c: True)
-                assert initial["ap_ssid"] == "ESP32-Proxy-AP"
-                assert all(k not in initial for k in ('sta_password','ap_password','uuid'))
-                for path in ('/', '/api/config', '/api/status'):
+                assert initial["ap_ssid"].startswith("ESP32-Proxy-") and len(initial["ap_ssid"]) == 20
+                assert all(k not in initial for k in ('sta_password','uuid'))
+                assert initial["ap_password"] == ""
+                for path in ('/', '/api/config', '/api/status', '/api/device'):
                     for authorization in (None, 'Basic YWRtaW46d3Jvbmc='):
                         headers={} if authorization is None else {'Authorization':authorization}
                         req=urllib.request.Request(f'http://127.0.0.1:{port}{path}',headers=headers)
-                        try:
-                            urllib.request.urlopen(req,timeout=2).close()
-                            raise AssertionError(f'Unauthorized access accepted: {path}')
-                        except urllib.error.HTTPError as exc:
-                            assert exc.code==401 and 'Basic' in exc.headers.get('WWW-Authenticate','')
+                        urllib.request.urlopen(req,timeout=2).close()
                 req=urllib.request.Request(f'http://127.0.0.1:{port}/api/config',
                                            data=b'{}',headers={'Content-Type':'application/json'})
                 try:
                     urllib.request.urlopen(req,timeout=2).close()
-                    raise AssertionError('unauthenticated POST accepted')
+                    raise AssertionError('empty configuration accepted')
                 except urllib.error.HTTPError as exc:
-                    assert exc.code==401
-                for path,payload in (('/api/config',None),('/api/status',None),('/api/config',dict(initial,ap_ssid='unexpected'))):
+                    assert exc.code==400
+                for path,payload in (('/api/config',None),('/api/status',None),('/api/device',None),('/api/config',dict(initial,ap_ssid='unexpected'))):
                     try:
                         request(port,path,payload,host='attacker.example')
                         raise AssertionError('unexpected Host accepted')
@@ -100,13 +97,21 @@ def main():
                 assert json.loads(request(port,'/api/config',host='192.168.4.1'))==initial
                 assert json.loads(request(port,'/api/config',host='192.168.4.1:80'))==initial
                 assert json.loads(request(port,'/api/config'))==initial
+                device = json.loads(request(port, "/api/device"))
+                assert device["firmware_version"] == "0.1.0" and device["chip"] == "esp32s3"
+                assert device["cpu_cores"] == 2 and device["cpu_mhz"] > 0
+                assert device["flash_bytes"] == 4*1024*1024 and device["psram_bytes"] == 0
                 status_before = json.loads(request(port, "/api/status"))
                 assert status_before["proxy"] == "not started"
                 assert status_before["dns_resolver"] == RESOLVER and status_before["dns_resolver_valid"] is True
                 assert status_before["active_connections"] == 0
                 assert status_before["free_heap"] > 0
                 page = request(port, "/").decode()
-                assert "ESP32 Proxy setup" in page
+                assert "ESP32 Proxy Router" in page
+                assert len(page.encode()) <= 25000, "embedded page exceeded 25 KB"
+                assert '<script src=' not in page and '<link rel="stylesheet"' not in page
+                status_after_page = json.loads(request(port, "/api/status"))
+                assert status_after_page["free_heap"] + 8192 >= status_before["free_heap"], "heap did not recover after serving the page"
                 if shutil.which('node'):
                     result=subprocess.run(['node',str(ROOT/'tests/web_page_test.js')],input=page,text=True,capture_output=True)
                     if result.returncode: raise AssertionError(f'management JavaScript failed: {result.stderr}')
@@ -129,7 +134,7 @@ def main():
                 encoded=json.dumps(initial).encode()
                 malformed=(encoded+b' trailing', encoded+b'\x00trailing',
                            encoded.replace(b'"ap_ssid":', b'"ap_ssid": "unexpected", "ap_ssid":', 1),
-                           encoded.replace(b'ESP32-Proxy-AP', b'ESP32-Proxy-AP\\u0000hidden', 1),
+                           encoded.replace(initial['ap_ssid'].encode(), initial['ap_ssid'].encode()+b'\\u0000hidden', 1),
                            encoded[:-1]+b', \"extra\": '+b'['*128+b'0'+b']'*128+b'}',
                            encoded[:-1]+b', \"extra\": {\"nested\":1}}')
                 for body in malformed:
@@ -179,6 +184,7 @@ def main():
                 assert status_after["dns_resolver"] == RESOLVER and status_after["dns_resolver_valid"] is True
                 print(json.dumps({"result": "PASS", "checks": ["HTML", "GET", "invalid POST",
                       "POST", "restart and NVS persistence", "rejected update preserves NVS across process restart"], "free_heap_before": status_before["free_heap"],
+                      "free_heap_after_page": status_after_page["free_heap"], "page_bytes": len(page.encode()),
                       "free_heap_after_restart": status_after["free_heap"],
                       "scope": "QEMU Ethernet config only; no Wi-Fi or proxy test"}, indent=2))
             except Exception:

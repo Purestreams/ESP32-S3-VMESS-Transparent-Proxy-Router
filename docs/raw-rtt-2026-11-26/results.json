@@ -1,0 +1,247 @@
+{
+  "scope": "isolated network namespace; QEMU OpenETH raw TCP via TAP; host-to-ESP packet delay only; no VMess, AP, Wi-Fi or physical hardware",
+  "payload_bytes": 65536,
+  "repeats": 1,
+  "cases": [
+    {
+      "profile": "2mss",
+      "netem_one_way_ms": 10,
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 0.2991,
+      "mbps": 1.7532,
+      "host_tcp_rtt_ms": 12.012,
+      "host_tcp_retransmits": 0
+    },
+    {
+      "profile": "2mss",
+      "netem_one_way_ms": 10,
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 0.2527,
+      "mbps": 2.0751,
+      "host_tcp_rtt_ms": 11.299,
+      "host_tcp_retransmits": 0
+    },
+    {
+      "profile": "2mss",
+      "netem_one_way_ms": 50,
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 1.2858,
+      "mbps": 0.4078,
+      "host_tcp_rtt_ms": 50.937,
+      "host_tcp_retransmits": 0
+    },
+    {
+      "profile": "2mss",
+      "netem_one_way_ms": 50,
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 1.1657,
+      "mbps": 0.4498,
+      "host_tcp_rtt_ms": 50.878,
+      "host_tcp_retransmits": 0
+    },
+    {
+      "profile": "2mss",
+      "netem_one_way_ms": 100,
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 2.5319,
+      "mbps": 0.2071,
+      "host_tcp_rtt_ms": 100.835,
+      "host_tcp_retransmits": 0
+    },
+    {
+      "profile": "2mss",
+      "netem_one_way_ms": 100,
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 2.3173,
+      "mbps": 0.2262,
+      "host_tcp_rtt_ms": 100.72,
+      "host_tcp_retransmits": 0
+    },
+    {
+      "profile": "2mss",
+      "netem_one_way_ms": 200,
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 5.2314,
+      "mbps": 0.1002,
+      "host_tcp_rtt_ms": 200.917,
+      "host_tcp_retransmits": 0
+    },
+    {
+      "profile": "2mss",
+      "netem_one_way_ms": 200,
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 4.6172,
+      "mbps": 0.1136,
+      "host_tcp_rtt_ms": 200.433,
+      "host_tcp_retransmits": 0
+    },
+    {
+      "profile": "4mss",
+      "netem_one_way_ms": 10,
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 0.4025,
+      "mbps": 1.3027,
+      "host_tcp_rtt_ms": 11.441,
+      "host_tcp_retransmits": 3
+    },
+    {
+      "profile": "4mss",
+      "netem_one_way_ms": 10,
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 0.1332,
+      "mbps": 3.936,
+      "host_tcp_rtt_ms": 10.82,
+      "host_tcp_retransmits": 0
+    },
+    {
+      "profile": "4mss",
+      "netem_one_way_ms": 50,
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 1.0265,
+      "mbps": 0.5107,
+      "host_tcp_rtt_ms": 50.837,
+      "host_tcp_retransmits": 3
+    },
+    {
+      "profile": "4mss",
+      "netem_one_way_ms": 50,
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 0.6129,
+      "mbps": 0.8554,
+      "host_tcp_rtt_ms": 50.874,
+      "host_tcp_retransmits": 0
+    },
+    {
+      "profile": "4mss",
+      "netem_one_way_ms": 100,
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 1.8278,
+      "mbps": 0.2868,
+      "host_tcp_rtt_ms": 100.879,
+      "host_tcp_retransmits": 3
+    },
+    {
+      "profile": "4mss",
+      "netem_one_way_ms": 100,
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 1.2107,
+      "mbps": 0.433,
+      "host_tcp_rtt_ms": 100.529,
+      "host_tcp_retransmits": 0
+    },
+    {
+      "profile": "4mss",
+      "netem_one_way_ms": 200,
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 3.6596,
+      "mbps": 0.1433,
+      "host_tcp_rtt_ms": 200.823,
+      "host_tcp_retransmits": 3
+    },
+    {
+      "profile": "4mss",
+      "netem_one_way_ms": 200,
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 2.4219,
+      "mbps": 0.2165,
+      "host_tcp_rtt_ms": 200.52,
+      "host_tcp_retransmits": 0
+    },
+    {
+      "profile": "16k",
+      "netem_one_way_ms": 10,
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 1.5822,
+      "mbps": 0.3314,
+      "host_tcp_rtt_ms": 16.21,
+      "host_tcp_retransmits": 31
+    },
+    {
+      "profile": "16k",
+      "netem_one_way_ms": 10,
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 0.0884,
+      "mbps": 5.9341,
+      "host_tcp_rtt_ms": 10.939,
+      "host_tcp_retransmits": 0
+    },
+    {
+      "profile": "16k",
+      "netem_one_way_ms": 50,
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 2.088,
+      "mbps": 0.2511,
+      "host_tcp_rtt_ms": 51.671,
+      "host_tcp_retransmits": 8
+    },
+    {
+      "profile": "16k",
+      "netem_one_way_ms": 50,
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 0.3191,
+      "mbps": 1.6428,
+      "host_tcp_rtt_ms": 50.954,
+      "host_tcp_retransmits": 0
+    },
+    {
+      "profile": "16k",
+      "netem_one_way_ms": 100,
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 4.0272,
+      "mbps": 0.1302,
+      "host_tcp_rtt_ms": 105.422,
+      "host_tcp_retransmits": 21
+    },
+    {
+      "profile": "16k",
+      "netem_one_way_ms": 100,
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 0.6056,
+      "mbps": 0.8657,
+      "host_tcp_rtt_ms": 100.7,
+      "host_tcp_retransmits": 0
+    },
+    {
+      "profile": "16k",
+      "netem_one_way_ms": 200,
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 4.7508,
+      "mbps": 0.1104,
+      "host_tcp_rtt_ms": 202.891,
+      "host_tcp_retransmits": 8
+    },
+    {
+      "profile": "16k",
+      "netem_one_way_ms": 200,
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 1.2198,
+      "mbps": 0.4298,
+      "host_tcp_rtt_ms": 202.59,
+      "host_tcp_retransmits": 0
+    }
+  ]
+}

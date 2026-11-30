@@ -1,0 +1,4 @@
+# Force budget admission rejection to test cleanup and fail-closed behaviour.
+CONFIG_PROXY_SHARED_BUDGET_ADMISSION_TEST=y
+CONFIG_PROXY_SHARED_BUDGET_RESERVE=262144
+CONFIG_PROXY_SHARED_BUDGET_PER_RELAY=4096

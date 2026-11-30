@@ -1,0 +1,2 @@
+# Experimental QEMU fixture: validate 16 KiB response bodies.
+CONFIG_PROXY_TEST_EVENT_BODY_BYTES=16384

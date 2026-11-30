@@ -28,7 +28,7 @@ def run(case, record, directory):
             stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT)
         try:
             initial=base.wait_config(port,proc,lambda c:True,timeout=20)
-            assert initial['ap_ssid']=='ESP32-Proxy-AP' and initial['ap_password_set'] is True
+            assert initial['ap_ssid'].startswith('ESP32-Proxy-') and len(initial['ap_ssid'])==20 and initial['ap_password_set'] is False
             assert initial['sta_ssid']=='' and initial['sta_password_set'] is False
             assert initial['path']==('/recovery-test' if case=='invalid-wifi-fields' else '/')
             updated=dict(initial,ap_ssid='recovered-ap',ap_password='password1')

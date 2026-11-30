@@ -1,0 +1,3 @@
+# Diagnostic only: 4 x 1440-byte MSS TCP send and receive windows.
+CONFIG_LWIP_TCP_SND_BUF_DEFAULT=5760
+CONFIG_LWIP_TCP_WND_DEFAULT=5760

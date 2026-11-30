@@ -1,0 +1,2 @@
+# Test only: boundary EOF can conceal truncation.
+CONFIG_PROXY_SHARED_BOUNDARY_EOF_COMPAT=y

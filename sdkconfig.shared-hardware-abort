@@ -1,0 +1,5 @@
+# Experimental hardware-only abortive-close laboratory; never simulation injection.
+# No hardware verification has been performed.
+CONFIG_PROXY_SHARED_ABORTIVE_CLOSE_TEST=y
+CONFIG_LWIP_CHECK_THREAD_SAFETY=y
+# CONFIG_PROXY_WIFI_INJECT_SELFTEST is not set

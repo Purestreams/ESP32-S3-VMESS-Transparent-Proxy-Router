@@ -19,7 +19,7 @@ def main():
         with logpath.open('wb') as log:
             proc=subprocess.Popen([wifi.EMU,'--chip','esp32s3','--firmware',str(flash),'--net',
                 f'user,net=10.0.2.0/24,hostfwd=tcp:127.0.0.1:{port}-:80',
-                '--wifi-ssid','myssid','--wifi-password','mypassword','--wifi-fw-ap-password','configure-me','--save-state'],
+                '--wifi-ssid','myssid','--wifi-password','mypassword','--wifi-fw-ap-password','','--save-state'],
                 stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
             try:
                 wifi.wait_for(port,proc,'/api/status',lambda s:s.get('proxy')=='not started')

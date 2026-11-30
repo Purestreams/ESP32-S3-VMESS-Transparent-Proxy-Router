@@ -1,0 +1,21 @@
+dnsmasq: started, version 2.93 DNS disabled
+dnsmasq: compile time options: IPv6 GNU-getopt DBus no-UBus i18n IDN2 DHCP DHCPv6 no-Lua TFTP conntrack ipset nftset auth DNSSEC loop-detect inotify dumpfile
+dnsmasq-dhcp: DHCP, IP range 10.0.2.100 -- 10.0.2.120, lease time 1h
+dnsmasq-dhcp: DHCP, sockets bound exclusively to interface tap0
+dnsmasq-dhcp: DHCPDISCOVER(tap0) 00:00:00:00:00:03 
+dnsmasq-dhcp: DHCPOFFER(tap0) 10.0.2.103 00:00:00:00:00:03 
+dnsmasq-dhcp: DHCPDISCOVER(tap0) 00:00:00:00:00:03 
+dnsmasq-dhcp: DHCPOFFER(tap0) 10.0.2.103 00:00:00:00:00:03 
+dnsmasq-dhcp: DHCPDISCOVER(tap0) 00:00:00:00:00:03 
+dnsmasq-dhcp: DHCPOFFER(tap0) 10.0.2.103 00:00:00:00:00:03 
+dnsmasq-dhcp: DHCPREQUEST(tap0) 10.0.2.103 00:00:00:00:00:03 
+dnsmasq-dhcp: DHCPACK(tap0) 10.0.2.103 00:00:00:00:00:03 espressif
+dnsmasq-dhcp: DHCPDISCOVER(tap0) 00:00:00:00:00:03 
+dnsmasq-dhcp: DHCPOFFER(tap0) 10.0.2.103 00:00:00:00:00:03 
+dnsmasq-dhcp: DHCPREQUEST(tap0) 10.0.2.103 00:00:00:00:00:03 
+dnsmasq-dhcp: DHCPACK(tap0) 10.0.2.103 00:00:00:00:00:03 espressif
+dnsmasq-dhcp: DHCPDISCOVER(tap0) 00:00:00:00:00:03 
+dnsmasq-dhcp: DHCPOFFER(tap0) 10.0.2.103 00:00:00:00:00:03 
+dnsmasq-dhcp: DHCPREQUEST(tap0) 10.0.2.103 00:00:00:00:00:03 
+dnsmasq-dhcp: DHCPACK(tap0) 10.0.2.103 00:00:00:00:00:03 espressif
+dnsmasq: exiting on receipt of SIGTERM

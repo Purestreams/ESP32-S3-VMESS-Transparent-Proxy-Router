@@ -1,0 +1,69 @@
+Adding SPI flash device
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x4 (SPI_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2810,len:0x1564
+load:0x403c8700,len:0x4
+load:0x403c8704,len:0xd24
+load:0x403cb700,len:0x2ed4
+entry 0x403c8928
+I (26) boot: ESP-IDF v5.4.2 2nd stage bootloader
+I (28) boot: compile time Nov 26 2026 10:56:56
+I (28) boot: Multicore bootloader
+I (31) boot: chip revision: v0.3
+I (31) boot: efuse block revision: v0.0
+I (32) boot.esp32s3: Boot SPI Speed : 80MHz
+I (32) boot.esp32s3: SPI Mode       : DIO
+I (32) boot.esp32s3: SPI Flash Size : 4MB
+I (34) boot: Enabling RNG early entropy source...
+I (35) boot: Partition Table:
+I (36) boot: ## Label            Usage          Type ST Offset   Length
+I (36) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (36) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (36) boot:  2 factory          factory app      00 00 00010000 00100000
+I (37) boot: End of partition table
+I (38) esp_image: segment 0: paddr=00010020 vaddr=3c050020 size=19ddch (105948) map
+I (52) esp_image: segment 1: paddr=00029e04 vaddr=3fc92600 size=02aa8h ( 10920) load
+I (55) esp_image: segment 2: paddr=0002c8b4 vaddr=40374000 size=03764h ( 14180) load
+I (57) esp_image: segment 3: paddr=00030020 vaddr=42000020 size=4b624h (308772) map
+I (87) esp_image: segment 4: paddr=0007b64c vaddr=40377764 size=0ae14h ( 44564) load
+I (93) esp_image: segment 5: paddr=00086468 vaddr=600fe000 size=0001ch (    28) load
+I (95) boot: Loaded app from partition at offset 0x10000
+I (96) boot: Disabling RNG early entropy source...
+W (214) rtcinit: o_code calibration fail
+
+I (110) cpu_start: Multicore app
+I (121) cpu_start: Pro cpu start user code
+I (121) cpu_start: cpu freq: 160000000 Hz
+I (121) app_init: Application information:
+I (121) app_init: Project name:     esp32_transparent_proxy
+I (122) app_init: App version:      0.1.0
+I (122) app_init: Compile time:     Nov 26 2026 10:56:25
+I (122) app_init: ELF file SHA256:  571d1780d...
+I (122) app_init: ESP-IDF:          v5.4.2
+I (122) efuse_init: Min chip rev:     v0.0
+I (122) efuse_init: Max chip rev:     v0.99 
+I (122) efuse_init: Chip rev:         v0.3
+I (122) heap_init: Initializing. RAM available for dynamic allocation:
+I (123) heap_init: At 3FC9CD20 len 0004C9F0 (306 KiB): RAM
+I (123) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (123) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (123) heap_init: At 600FE01C len 00001FCC (7 KiB): RTCRAM
+I (127) spi_flash: detected chip: gd
+I (127) spi_flash: flash io: dio
+I (127) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (128) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (129) main_task: Started on CPU0
+I (139) main_task: Calling app_main()
+I (219) esp_eth.netif.netif_glue: 00:00:00:00:00:03
+I (219) esp_eth.netif.netif_glue: ethernet attached to netif
+W (219) qemu_network: QEMU Ethernet replaces Wi-Fi; no SoftAP is emulated
+web_admin_initial=[redacted]
+W (349) main: QEMU profile does not attach a production SoftAP
+I (349) main_task: Returned from app_main()
+I (1329) esp_netif_handlers: eth ip: 10.0.2.103, mask: 255.255.255.0, gw: 10.0.2.1
+I (1399) network_benchmark: READY port=19010
+W (1739) opencores.emac: emac_opencores_isr_handler: RX frame dropped (0x14)
+qemu-system-xtensa: terminating on signal 15 from pid 82268 (python)

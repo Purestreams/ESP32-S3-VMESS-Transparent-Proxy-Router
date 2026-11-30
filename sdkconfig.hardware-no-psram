@@ -1,0 +1,11 @@
+# Physical ESP32-S3 without PSRAM. Layer after sdkconfig.defaults and
+# sdkconfig.defaults.experimental (shared worker, 12 sessions, 5760/2880).
+# No simulated Wi-Fi, fault injection, tracer or pressure policy.
+# CONFIG_SPIRAM is not set
+# Same lwIP close semantics as the simulated no-PSRAM build: SO_LINGER 0
+# (worker abort path) sends RST even with empty queues.
+CONFIG_PROXY_SHARED_ABORTIVE_CLOSE_TEST=y
+CONFIG_LWIP_CHECK_THREAD_SAFETY=y
+# CONFIG_PROXY_SHARED_MEMORY_PRESSURE_TEST is not set
+# CONFIG_PROXY_SHARED_BUDGET_ADMISSION_TEST is not set
+# CONFIG_PROXY_WIFI_INJECT_SELFTEST is not set

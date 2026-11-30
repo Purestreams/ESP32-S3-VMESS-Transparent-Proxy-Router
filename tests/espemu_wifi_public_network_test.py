@@ -70,7 +70,7 @@ def run(mode,temp):
         try:
             time.sleep(.3)
             if xray.poll() is not None:raise RuntimeError(xlogpath.read_text(errors='replace'))
-            proc=subprocess.Popen([wifi.EMU,'--chip','esp32s3','--firmware',str(flash),'--net',f'user,net=10.0.2.0/24,hostfwd=tcp:127.0.0.1:{web_port}-:80','--wifi-ssid','myssid','--wifi-password','mypassword','--wifi-fw-ap-password','configure-me','--save-state'],stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
+            proc=subprocess.Popen([wifi.EMU,'--chip','esp32s3','--firmware',str(flash),'--net',f'user,net=10.0.2.0/24,hostfwd=tcp:127.0.0.1:{web_port}-:80','--wifi-ssid','myssid','--wifi-password','mypassword','--wifi-fw-ap-password','','--save-state'],stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
             wifi.wait_for(web_port,proc,'/api/config',lambda _:True)
             settings=dict(wifi.CONFIG,address='10.0.2.1',port=19002 if mode=='W' else 19001,transport='ws' if mode=='W' else 'tcp',path='/vmess',host='example.test')
             assert b'Saved' in wifi.request(web_port,'/api/config',settings)

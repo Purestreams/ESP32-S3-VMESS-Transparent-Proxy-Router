@@ -1,0 +1,2 @@
+# Experimental A/B overlay only: retain sdkconfig.n16r8 unchanged.
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y

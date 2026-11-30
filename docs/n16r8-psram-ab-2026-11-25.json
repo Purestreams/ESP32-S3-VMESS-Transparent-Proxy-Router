@@ -1,0 +1,1062 @@
+{
+  "scope": "ESP-IDF 5.4.2 esp-emu, 16 MB flash + simulated 8 MB PSRAM, IP injection, local Xray; not physical Wi-Fi, silicon AES, or long-term reliability",
+  "experiments": {
+    "base-stress": {
+      "exit_code": 0,
+      "results": [
+        {
+          "mode": "T",
+          "result": "PASS",
+          "rounds": 4,
+          "concurrent": 6,
+          "response_bytes": 8192,
+          "dns_per_round": 2,
+          "web_per_round": 1,
+          "device_info_checked": false,
+          "forwarded": 25,
+          "psram": "8M",
+          "baseline_internal": 198623,
+          "baseline_largest": 100352,
+          "held_samples": [
+            {
+              "active_connections": 6,
+              "internal_heap_free": 127339,
+              "internal_heap_minimum": 110267,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 0
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 125695,
+              "internal_heap_minimum": 46531,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 1
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 125087,
+              "internal_heap_minimum": 46531,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 2
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 125059,
+              "internal_heap_minimum": 46531,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 3
+            }
+          ],
+          "heap_before": 8552328,
+          "heap_after": 8548452,
+          "minimum_free_heap": 8341360,
+          "minimum_internal_heap": 41191,
+          "minimum_psram_heap": 8330532,
+          "maximum_rx_buffer_bytes": 9216,
+          "minimum_upload_stack": 4512,
+          "maximum_upload_read": 55,
+          "minimum_relay_stack": 2056,
+          "minimum_dns_stack": 3516,
+          "minimum_lwip_stack": 2348,
+          "scope": "simulated Wi-Fi AP netif and STA; IP injection; host time; no physical RF"
+        },
+        {
+          "mode": "W",
+          "result": "PASS",
+          "rounds": 4,
+          "concurrent": 6,
+          "response_bytes": 8192,
+          "dns_per_round": 2,
+          "web_per_round": 1,
+          "device_info_checked": false,
+          "forwarded": 25,
+          "psram": "8M",
+          "baseline_internal": 198655,
+          "baseline_largest": 100352,
+          "held_samples": [
+            {
+              "active_connections": 6,
+              "internal_heap_free": 127051,
+              "internal_heap_minimum": 72747,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 0
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 126499,
+              "internal_heap_minimum": 25875,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 1
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 126215,
+              "internal_heap_minimum": 25795,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 2
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 125991,
+              "internal_heap_minimum": 25223,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 3
+            }
+          ],
+          "heap_before": 8552360,
+          "heap_after": 8551044,
+          "minimum_free_heap": 8339408,
+          "minimum_internal_heap": 25223,
+          "minimum_psram_heap": 8338020,
+          "maximum_rx_buffer_bytes": 9216,
+          "minimum_upload_stack": 4304,
+          "maximum_upload_read": 55,
+          "minimum_relay_stack": 1912,
+          "minimum_dns_stack": 3668,
+          "minimum_lwip_stack": 2348,
+          "scope": "simulated Wi-Fi AP netif and STA; IP injection; host time; no physical RF"
+        }
+      ],
+      "failure_status": null,
+      "error": null
+    },
+    "network-stress": {
+      "exit_code": 0,
+      "results": [
+        {
+          "mode": "T",
+          "result": "PASS",
+          "rounds": 4,
+          "concurrent": 6,
+          "response_bytes": 8192,
+          "dns_per_round": 2,
+          "web_per_round": 1,
+          "device_info_checked": false,
+          "forwarded": 25,
+          "psram": "8M",
+          "baseline_internal": 191471,
+          "baseline_largest": 94208,
+          "held_samples": [
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124439,
+              "internal_heap_minimum": 106935,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 0
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124171,
+              "internal_heap_minimum": 76099,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 1
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124151,
+              "internal_heap_minimum": 76099,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 2
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124151,
+              "internal_heap_minimum": 76099,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 3
+            }
+          ],
+          "heap_before": 8459148,
+          "heap_after": 8455308,
+          "minimum_free_heap": 8224316,
+          "minimum_internal_heap": 76099,
+          "minimum_psram_heap": 8180248,
+          "maximum_rx_buffer_bytes": 9216,
+          "minimum_upload_stack": 4512,
+          "maximum_upload_read": 55,
+          "minimum_relay_stack": 1912,
+          "minimum_dns_stack": 3584,
+          "minimum_lwip_stack": 2344,
+          "scope": "simulated Wi-Fi AP netif and STA; IP injection; host time; no physical RF"
+        },
+        {
+          "mode": "W",
+          "result": "PASS",
+          "rounds": 4,
+          "concurrent": 6,
+          "response_bytes": 8192,
+          "dns_per_round": 2,
+          "web_per_round": 1,
+          "device_info_checked": false,
+          "forwarded": 25,
+          "psram": "8M",
+          "baseline_internal": 191471,
+          "baseline_largest": 94208,
+          "held_samples": [
+            {
+              "active_connections": 6,
+              "internal_heap_free": 123891,
+              "internal_heap_minimum": 91819,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 0
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 123663,
+              "internal_heap_minimum": 83623,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 1
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 123667,
+              "internal_heap_minimum": 81079,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 2
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 123655,
+              "internal_heap_minimum": 81079,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 3
+            }
+          ],
+          "heap_before": 8459144,
+          "heap_after": 8457872,
+          "minimum_free_heap": 8238400,
+          "minimum_internal_heap": 81079,
+          "minimum_psram_heap": 8189352,
+          "maximum_rx_buffer_bytes": 9216,
+          "minimum_upload_stack": 4304,
+          "maximum_upload_read": 55,
+          "minimum_relay_stack": 1864,
+          "minimum_dns_stack": 3504,
+          "minimum_lwip_stack": 2344,
+          "scope": "simulated Wi-Fi AP netif and STA; IP injection; host time; no physical RF"
+        }
+      ],
+      "failure_status": null,
+      "error": null
+    },
+    "control-stress": {
+      "exit_code": 1,
+      "results": [],
+      "failure_status": {
+        "sta_ip": "10.0.2.2",
+        "sta_connected": true,
+        "subnet_conflict": false,
+        "time_synced": true,
+        "unix_time": 1795591291,
+        "napt_enabled": true,
+        "dns_resolver": "223.5.5.5",
+        "dns_resolver_valid": true,
+        "proxy": "last connection failed",
+        "mode": "proxy",
+        "forwarded_connections": 6,
+        "active_connections": 3,
+        "max_connections": 6,
+        "peak_connections": 5,
+        "capacity_rejections": 0,
+        "memory_rejections": 1,
+        "allocation_failed_attempts": 0,
+        "internal_heap_free": 118707,
+        "internal_heap_minimum": 79263,
+        "internal_heap_largest": 31744,
+        "idle_timeout_seconds": 1800,
+        "free_heap": 8472400
+      },
+      "error": "TimeoutError: target sessions did not arrive"
+    },
+    "control-retry": {
+      "exit_code": 1,
+      "results": [],
+      "failure_status": {
+        "sta_ip": "10.0.2.2",
+        "sta_connected": true,
+        "subnet_conflict": false,
+        "time_synced": true,
+        "unix_time": 1795591591,
+        "napt_enabled": true,
+        "dns_resolver": "223.5.5.5",
+        "dns_resolver_valid": true,
+        "proxy": "not yet tested",
+        "mode": "proxy",
+        "forwarded_connections": 6,
+        "active_connections": 5,
+        "max_connections": 6,
+        "peak_connections": 5,
+        "capacity_rejections": 0,
+        "memory_rejections": 1,
+        "allocation_failed_attempts": 0,
+        "internal_heap_free": 98255,
+        "internal_heap_minimum": 78007,
+        "internal_heap_largest": 31744,
+        "idle_timeout_seconds": 1800,
+        "free_heap": 8451960
+      },
+      "error": "TimeoutError: target sessions did not arrive"
+    },
+    "ws-stress": {
+      "exit_code": 0,
+      "results": [
+        {
+          "mode": "W",
+          "result": "PASS",
+          "rounds": 4,
+          "concurrent": 6,
+          "response_bytes": 8192,
+          "dns_per_round": 2,
+          "web_per_round": 1,
+          "device_info_checked": false,
+          "forwarded": 25,
+          "psram": "8M",
+          "baseline_internal": 198651,
+          "baseline_largest": 100352,
+          "held_samples": [
+            {
+              "active_connections": 6,
+              "internal_heap_free": 123879,
+              "internal_heap_minimum": 99695,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 0
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124955,
+              "internal_heap_minimum": 45295,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 1
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 126315,
+              "internal_heap_minimum": 38875,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 2
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 126075,
+              "internal_heap_minimum": 36635,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 3
+            }
+          ],
+          "heap_before": 8552356,
+          "heap_after": 8551056,
+          "minimum_free_heap": 8346024,
+          "minimum_internal_heap": 36635,
+          "minimum_psram_heap": 8339752,
+          "maximum_rx_buffer_bytes": 9216,
+          "minimum_upload_stack": 4304,
+          "maximum_upload_read": 55,
+          "minimum_relay_stack": 1884,
+          "minimum_dns_stack": 3556,
+          "minimum_lwip_stack": 2348,
+          "scope": "simulated Wi-Fi AP netif and STA; IP injection; host time; no physical RF"
+        }
+      ],
+      "failure_status": null,
+      "error": null,
+      "assertion": "Test requires at least 24 PSRAM 4097-byte handshake allocations and passed."
+    },
+    "soak-T": {
+      "exit_code": 0,
+      "results": [
+        {
+          "mode": "T",
+          "result": "PASS",
+          "rounds": 12,
+          "concurrent": 6,
+          "response_bytes": 8192,
+          "dns_per_round": 2,
+          "web_per_round": 1,
+          "device_info_checked": false,
+          "forwarded": 73,
+          "psram": "8M",
+          "baseline_internal": 191471,
+          "baseline_largest": 94208,
+          "final_internal": 191091,
+          "final_largest": 44032,
+          "allocation_failed_attempts": 0,
+          "memory_rejections": 0,
+          "held_samples": [
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124439,
+              "internal_heap_minimum": 106943,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 0
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124151,
+              "internal_heap_minimum": 87183,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 1
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124171,
+              "internal_heap_minimum": 87183,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 2
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124151,
+              "internal_heap_minimum": 87183,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 3
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124159,
+              "internal_heap_minimum": 87183,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 4
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124175,
+              "internal_heap_minimum": 87183,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 5
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124151,
+              "internal_heap_minimum": 87183,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 6
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124151,
+              "internal_heap_minimum": 85515,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 7
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124143,
+              "internal_heap_minimum": 85515,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 8
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124167,
+              "internal_heap_minimum": 85515,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 9
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124159,
+              "internal_heap_minimum": 85515,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 10
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124163,
+              "internal_heap_minimum": 85515,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 11
+            }
+          ],
+          "heap_before": 8459128,
+          "heap_after": 8455304,
+          "minimum_free_heap": 8213320,
+          "minimum_internal_heap": 85515,
+          "minimum_psram_heap": 8159836,
+          "maximum_rx_buffer_bytes": 9216,
+          "minimum_upload_stack": 4360,
+          "maximum_upload_read": 55,
+          "minimum_relay_stack": 1888,
+          "minimum_dns_stack": 3504,
+          "minimum_lwip_stack": 2344,
+          "scope": "simulated Wi-Fi AP netif and STA; IP injection; host time; no physical RF"
+        }
+      ],
+      "failure_status": null,
+      "error": null
+    },
+    "soak-W": {
+      "exit_code": 0,
+      "results": [
+        {
+          "mode": "W",
+          "result": "PASS",
+          "rounds": 12,
+          "concurrent": 6,
+          "response_bytes": 8192,
+          "dns_per_round": 2,
+          "web_per_round": 1,
+          "device_info_checked": false,
+          "forwarded": 73,
+          "psram": "8M",
+          "baseline_internal": 191471,
+          "baseline_largest": 94208,
+          "final_internal": 191107,
+          "final_largest": 92160,
+          "allocation_failed_attempts": 0,
+          "memory_rejections": 0,
+          "held_samples": [
+            {
+              "active_connections": 6,
+              "internal_heap_free": 123911,
+              "internal_heap_minimum": 91839,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 0
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 123635,
+              "internal_heap_minimum": 75447,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 1
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 123643,
+              "internal_heap_minimum": 74131,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 2
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 123639,
+              "internal_heap_minimum": 74131,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 3
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 123623,
+              "internal_heap_minimum": 74131,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 4
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 123627,
+              "internal_heap_minimum": 74131,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 5
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 123615,
+              "internal_heap_minimum": 72495,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 6
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 123643,
+              "internal_heap_minimum": 72495,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 7
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 123619,
+              "internal_heap_minimum": 72495,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 8
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 123631,
+              "internal_heap_minimum": 72495,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 9
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 123607,
+              "internal_heap_minimum": 72495,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 10
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 123655,
+              "internal_heap_minimum": 72495,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 11
+            }
+          ],
+          "heap_before": 8459140,
+          "heap_after": 8456596,
+          "minimum_free_heap": 8205376,
+          "minimum_internal_heap": 72495,
+          "minimum_psram_heap": 8156716,
+          "maximum_rx_buffer_bytes": 9216,
+          "minimum_upload_stack": 4304,
+          "maximum_upload_read": 55,
+          "minimum_relay_stack": 1880,
+          "minimum_dns_stack": 3664,
+          "minimum_lwip_stack": 2344,
+          "scope": "simulated Wi-Fi AP netif and STA; IP injection; host time; no physical RF"
+        }
+      ],
+      "failure_status": null,
+      "error": null
+    },
+    "base-reconnect": {
+      "exit_code": 0,
+      "results": [
+        {
+          "mode": "T",
+          "result": "PASS",
+          "baseline_heap": 8552312,
+          "active_heap": 8454544,
+          "recovered_heap": 8550308,
+          "new_connection_forwarded": true,
+          "dns_workers_recovered": 2,
+          "scope": "Wi-Fi simulation; three active relays and two held DNS workers at STA disconnect; new HTTP and two concurrent DNS queries after reconnect; no physical RF"
+        },
+        {
+          "mode": "W",
+          "result": "PASS",
+          "baseline_heap": 8552384,
+          "active_heap": 8455732,
+          "recovered_heap": 8550516,
+          "new_connection_forwarded": true,
+          "dns_workers_recovered": 2,
+          "scope": "Wi-Fi simulation; three active relays and two held DNS workers at STA disconnect; new HTTP and two concurrent DNS queries after reconnect; no physical RF"
+        }
+      ],
+      "failure_status": null,
+      "error": null
+    },
+    "network-reconnect": {
+      "exit_code": 0,
+      "results": [
+        {
+          "mode": "T",
+          "result": "PASS",
+          "baseline_heap": 8459148,
+          "active_heap": 8359992,
+          "recovered_heap": 8457304,
+          "new_connection_forwarded": true,
+          "dns_workers_recovered": 2,
+          "scope": "Wi-Fi simulation; three active relays and two held DNS workers at STA disconnect; new HTTP and two concurrent DNS queries after reconnect; no physical RF"
+        },
+        {
+          "mode": "W",
+          "result": "PASS",
+          "baseline_heap": 8459184,
+          "active_heap": 8362644,
+          "recovered_heap": 8457324,
+          "new_connection_forwarded": true,
+          "dns_workers_recovered": 2,
+          "scope": "Wi-Fi simulation; three active relays and two held DNS workers at STA disconnect; new HTTP and two concurrent DNS queries after reconnect; no physical RF"
+        }
+      ],
+      "failure_status": null,
+      "error": null
+    },
+    "base-reconnect-metrics": {
+      "exit_code": 0,
+      "results": [
+        {
+          "mode": "T",
+          "result": "PASS",
+          "baseline_heap": 8552384,
+          "active_heap": 8456184,
+          "recovered_heap": 8550532,
+          "baseline_internal": 198679,
+          "active_internal": 127067,
+          "recovered_internal": 196827,
+          "recovered_largest": 88064,
+          "new_connection_forwarded": true,
+          "dns_workers_recovered": 2,
+          "scope": "Wi-Fi simulation; three active relays and two held DNS workers at STA disconnect; new HTTP and two concurrent DNS queries after reconnect; no physical RF"
+        }
+      ],
+      "failure_status": null,
+      "error": null
+    },
+    "network-reconnect-metrics": {
+      "exit_code": 0,
+      "results": [
+        {
+          "mode": "T",
+          "result": "PASS",
+          "baseline_heap": 8459108,
+          "active_heap": 8358348,
+          "recovered_heap": 8457236,
+          "baseline_internal": 191511,
+          "active_internal": 122791,
+          "recovered_internal": 190703,
+          "recovered_largest": 61440,
+          "new_connection_forwarded": true,
+          "dns_workers_recovered": 2,
+          "scope": "Wi-Fi simulation; three active relays and two held DNS workers at STA disconnect; new HTTP and two concurrent DNS queries after reconnect; no physical RF"
+        }
+      ],
+      "failure_status": null,
+      "error": null
+    },
+    "base-duplex-1": {
+      "exit_code": 0,
+      "results": [
+        {
+          "result": "PASS",
+          "mode": "T",
+          "bytes_each_direction": 65536,
+          "dropped_first_segment": false,
+          "elapsed_seconds": 0.997,
+          "aggregate_mbps": 1.0513,
+          "heap_before": 8552384,
+          "heap_after": 8552008,
+          "minimum_free_heap": 8393744,
+          "minimum_internal_heap": 58107,
+          "scope": "simulated Wi-Fi AP/STA; injected downstream IP; host time; no physical RF"
+        },
+        {
+          "result": "PASS",
+          "mode": "W",
+          "bytes_each_direction": 65536,
+          "dropped_first_segment": false,
+          "elapsed_seconds": 2.221,
+          "aggregate_mbps": 0.472,
+          "heap_before": 8552356,
+          "heap_after": 8552220,
+          "minimum_free_heap": 8393776,
+          "minimum_internal_heap": 59807,
+          "scope": "simulated Wi-Fi AP/STA; injected downstream IP; host time; no physical RF"
+        }
+      ],
+      "failure_status": null,
+      "error": null
+    },
+    "base-duplex-2": {
+      "exit_code": 0,
+      "results": [
+        {
+          "result": "PASS",
+          "mode": "T",
+          "bytes_each_direction": 65536,
+          "dropped_first_segment": false,
+          "elapsed_seconds": 3.155,
+          "aggregate_mbps": 0.3324,
+          "heap_before": 8552384,
+          "heap_after": 8552016,
+          "minimum_free_heap": 8396500,
+          "minimum_internal_heap": 60863,
+          "scope": "simulated Wi-Fi AP/STA; injected downstream IP; host time; no physical RF"
+        },
+        {
+          "result": "PASS",
+          "mode": "W",
+          "bytes_each_direction": 65536,
+          "dropped_first_segment": false,
+          "elapsed_seconds": 3.203,
+          "aggregate_mbps": 0.3274,
+          "heap_before": 8552312,
+          "heap_after": 8552136,
+          "minimum_free_heap": 8389636,
+          "minimum_internal_heap": 54511,
+          "scope": "simulated Wi-Fi AP/STA; injected downstream IP; host time; no physical RF"
+        }
+      ],
+      "failure_status": null,
+      "error": null
+    },
+    "control-duplex-1": {
+      "exit_code": 0,
+      "results": [
+        {
+          "result": "PASS",
+          "mode": "T",
+          "bytes_each_direction": 65536,
+          "dropped_first_segment": false,
+          "elapsed_seconds": 2.167,
+          "aggregate_mbps": 0.4839,
+          "heap_before": 8514756,
+          "heap_after": 8514396,
+          "minimum_free_heap": 8356252,
+          "minimum_internal_heap": 36879,
+          "scope": "simulated Wi-Fi AP/STA; injected downstream IP; host time; no physical RF"
+        },
+        {
+          "result": "PASS",
+          "mode": "W",
+          "bytes_each_direction": 65536,
+          "dropped_first_segment": false,
+          "elapsed_seconds": 1.361,
+          "aggregate_mbps": 0.7705,
+          "heap_before": 8514716,
+          "heap_after": 8514568,
+          "minimum_free_heap": 8354636,
+          "minimum_internal_heap": 33143,
+          "scope": "simulated Wi-Fi AP/STA; injected downstream IP; host time; no physical RF"
+        }
+      ],
+      "failure_status": null,
+      "error": null
+    },
+    "control-duplex-2": {
+      "exit_code": 0,
+      "results": [
+        {
+          "result": "PASS",
+          "mode": "T",
+          "bytes_each_direction": 65536,
+          "dropped_first_segment": false,
+          "elapsed_seconds": 1.323,
+          "aggregate_mbps": 0.7927,
+          "heap_before": 8514728,
+          "heap_after": 8514356,
+          "minimum_free_heap": 8356892,
+          "minimum_internal_heap": 35627,
+          "scope": "simulated Wi-Fi AP/STA; injected downstream IP; host time; no physical RF"
+        },
+        {
+          "result": "PASS",
+          "mode": "W",
+          "bytes_each_direction": 65536,
+          "dropped_first_segment": false,
+          "elapsed_seconds": 2.251,
+          "aggregate_mbps": 0.4659,
+          "heap_before": 8514784,
+          "heap_after": 8514640,
+          "minimum_free_heap": 8352168,
+          "minimum_internal_heap": 32923,
+          "scope": "simulated Wi-Fi AP/STA; injected downstream IP; host time; no physical RF"
+        }
+      ],
+      "failure_status": null,
+      "error": null
+    },
+    "network-duplex-1": {
+      "exit_code": 1,
+      "results": [],
+      "failure_status": null,
+      "error": "TimeoutError: duplex stalled: sent=28672/65536 acknowledged=305444473 next_seq=305448569 received=62248/65536 sent_fin=False received_fin=False"
+    },
+    "network-duplex-2": {
+      "exit_code": 0,
+      "results": [
+        {
+          "result": "PASS",
+          "mode": "T",
+          "bytes_each_direction": 65536,
+          "dropped_first_segment": false,
+          "elapsed_seconds": 2.098,
+          "aggregate_mbps": 0.4999,
+          "heap_before": 8459132,
+          "heap_after": 8458780,
+          "minimum_free_heap": 8305744,
+          "minimum_internal_heap": 125751,
+          "scope": "simulated Wi-Fi AP/STA; injected downstream IP; host time; no physical RF"
+        },
+        {
+          "result": "PASS",
+          "mode": "W",
+          "bytes_each_direction": 65536,
+          "dropped_first_segment": false,
+          "elapsed_seconds": 2.159,
+          "aggregate_mbps": 0.4856,
+          "heap_before": 8459108,
+          "heap_after": 8458932,
+          "minimum_free_heap": 8303320,
+          "minimum_internal_heap": 124071,
+          "scope": "simulated Wi-Fi AP/STA; injected downstream IP; host time; no physical RF"
+        }
+      ],
+      "failure_status": null,
+      "error": null
+    },
+    "recovery-20-seconds": {
+      "exit_code": 0,
+      "results": [
+        {
+          "mode": "T",
+          "result": "PASS",
+          "rounds": 4,
+          "concurrent": 6,
+          "response_bytes": 8192,
+          "dns_per_round": 2,
+          "web_per_round": 1,
+          "device_info_checked": false,
+          "forwarded": 25,
+          "psram": "8M",
+          "recovery_delay_seconds": 20,
+          "baseline_internal": 191467,
+          "baseline_largest": 94208,
+          "final_internal": 191095,
+          "final_largest": 35840,
+          "allocation_failed_attempts": 0,
+          "memory_rejections": 0,
+          "held_samples": [
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124427,
+              "internal_heap_minimum": 115599,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 0
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124147,
+              "internal_heap_minimum": 94915,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 1
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124143,
+              "internal_heap_minimum": 85975,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 2
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124159,
+              "internal_heap_minimum": 85975,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 3
+            }
+          ],
+          "heap_before": 8459072,
+          "heap_after": 8455328,
+          "minimum_free_heap": 8215416,
+          "minimum_internal_heap": 85975,
+          "minimum_psram_heap": 8161472,
+          "maximum_rx_buffer_bytes": 9216,
+          "minimum_upload_stack": 4272,
+          "maximum_upload_read": 55,
+          "minimum_relay_stack": 1960,
+          "minimum_dns_stack": 3584,
+          "minimum_lwip_stack": 2344,
+          "scope": "simulated Wi-Fi AP netif and STA; IP injection; host time; no physical RF"
+        }
+      ]
+    },
+    "recovery-130-seconds": {
+      "exit_code": 0,
+      "results": [
+        {
+          "mode": "T",
+          "result": "PASS",
+          "rounds": 4,
+          "concurrent": 6,
+          "response_bytes": 8192,
+          "dns_per_round": 2,
+          "web_per_round": 1,
+          "device_info_checked": false,
+          "forwarded": 25,
+          "psram": "8M",
+          "recovery_delay_seconds": 130,
+          "baseline_internal": 191515,
+          "baseline_largest": 94208,
+          "final_internal": 191115,
+          "final_largest": 44032,
+          "allocation_failed_attempts": 0,
+          "memory_rejections": 0,
+          "held_samples": [
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124455,
+              "internal_heap_minimum": 106951,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 0
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124187,
+              "internal_heap_minimum": 102743,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 1
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124159,
+              "internal_heap_minimum": 99271,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 2
+            },
+            {
+              "active_connections": 6,
+              "internal_heap_free": 124175,
+              "internal_heap_minimum": 99271,
+              "internal_heap_largest": 31744,
+              "peak_connections": 6,
+              "capacity_rejections": 3
+            }
+          ],
+          "heap_before": 8459180,
+          "heap_after": 8458780,
+          "minimum_free_heap": 8252516,
+          "minimum_internal_heap": 99271,
+          "minimum_psram_heap": 8185276,
+          "maximum_rx_buffer_bytes": 9216,
+          "minimum_upload_stack": 4512,
+          "maximum_upload_read": 55,
+          "minimum_relay_stack": 1960,
+          "minimum_dns_stack": 3664,
+          "minimum_lwip_stack": 2344,
+          "scope": "simulated Wi-Fi AP netif and STA; IP injection; host time; no physical RF"
+        }
+      ]
+    }
+  }
+}

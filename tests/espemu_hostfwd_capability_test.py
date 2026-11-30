@@ -20,7 +20,7 @@ def main():
         subprocess.run(['esptool.py','--chip','esp32s3','merge_bin','-o',str(flash),'--fill-flash-size','4MB','0x0',str(wifi.BUILD/'bootloader/bootloader.bin'),'0x8000',str(wifi.BUILD/'partition_table/partition-table.bin'),'0x10000',str(wifi.BUILD/'esp32_transparent_proxy.bin')],check=True)
         with logpath.open('wb') as log:
             net=f'user,net=10.0.2.0/24,hostfwd=tcp:127.0.0.1:{port}-8.8.8.8:80'
-            proc=subprocess.Popen([wifi.EMU,'--chip','esp32s3','--firmware',str(flash),'--net',net,'--wifi-fw-ap-password','configure-me'],stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
+            proc=subprocess.Popen([wifi.EMU,'--chip','esp32s3','--firmware',str(flash),'--net',net,'--wifi-fw-ap-password',''],stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
             try:
                 deadline=time.monotonic()+30
                 while time.monotonic()<deadline:

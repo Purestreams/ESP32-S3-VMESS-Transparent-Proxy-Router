@@ -23,7 +23,7 @@ BUILD=ROOT/os.environ.get('WIFI_TEST_BUILD','build')
 EMU=os.environ.get('ESP_EMU','esp-emu')
 LOCAL_SNTP=os.environ.get('WIFI_TEST_LOCAL_SNTP')=='1'
 CONFIG={'sta_ssid':'myssid','sta_password':'mypassword','ap_ssid':'ESP32-Proxy-AP',
-        'ap_password':'configure-me','address':'10.0.2.1','port':19001,
+        'ap_password':'','address':'10.0.2.1','port':19001,
         'uuid':'01234567-89ab-cdef-0123-456789abcdef','transport':'tcp','path':'/','host':''}
 
 def ntp_fixture(sock,stop,requests,invalid_sent,release_valid):
@@ -85,12 +85,12 @@ def main():
         with logpath.open('wb') as log:
             proc=subprocess.Popen([EMU,'--chip','esp32s3','--firmware',str(flash),'--net',
                 f'user,net=10.0.2.0/24,hostfwd=tcp:127.0.0.1:{port}-:80',
-                '--wifi-ssid','myssid','--wifi-password','mypassword','--wifi-fw-ap-password','configure-me','--save-state'],
+                '--wifi-ssid','myssid','--wifi-password','mypassword','--wifi-fw-ap-password','','--save-state'],
                 stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
             try:
                 initial=wait_for(port,proc,'/api/status',lambda x:x.get('proxy')=='not started')
                 old=json.loads(request(port,'/api/config'))
-                assert old['ap_ssid']=='ESP32-Proxy-AP' and old['sta_ssid']==''
+                assert old['ap_ssid'].startswith('ESP32-Proxy-') and len(old['ap_ssid'])==20 and old['ap_password']=='' and old['sta_ssid']==''
                 try:
                     request(port,'/api/config',dict(CONFIG,ap_ssid='unexpected'),'text/plain')
                     raise AssertionError('text/plain configuration write accepted')

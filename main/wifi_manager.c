@@ -98,7 +98,7 @@ esp_err_t wifi_manager_start(const proxy_settings_t *s) {
     ap.ap.ssid_len = strlen(s->ap_ssid);
     memcpy(ap.ap.password, s->ap_password, strlen(s->ap_password));
     ap.ap.max_connection = 4;
-    ap.ap.authmode = WIFI_AUTH_WPA2_PSK;
+    ap.ap.authmode = s->ap_password[0] ? WIFI_AUTH_WPA2_PSK : WIFI_AUTH_OPEN;
     memcpy(station.sta.ssid, s->sta_ssid, strlen(s->sta_ssid));
     memcpy(station.sta.password, s->sta_password, strlen(s->sta_password));
     connect_sta = s->sta_ssid[0] != 0;

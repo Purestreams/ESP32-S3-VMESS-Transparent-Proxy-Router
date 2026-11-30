@@ -39,7 +39,7 @@ struct vmess_client {
     uint8_t req_key[16], req_iv[16], resp_key[16], resp_iv[16], marker;
     uint32_t tx_counter, rx_counter;
     uint8_t *rx_frame;
-    size_t rx_pos, rx_len;
+    size_t rx_pos, rx_len, rx_capacity;
 };
 #if CONFIG_PROXY_TEST_MBOX_TRACE
 int vmess_client_test_socket(const vmess_client_t *s) { return s ? s->fd : -1; }
@@ -157,11 +157,6 @@ vmess_client_t *vmess_client_open(const proxy_settings_t *cfg, const uint8_t des
         (strcmp(cfg->transport,"tcp") && strcmp(cfg->transport,"ws"))) return NULL;
     vmess_client_t *s=calloc(1,sizeof(*s)); if (!s) return NULL;
     s->fd=-1; atomic_init(&s->failed,false); atomic_init(&s->last_io_ms,monotonic_ms()); s->idle_timeout_ms=30000;
-    s->rx_frame=malloc(RX_FRAME_MAX+2);
-    if (!s->rx_frame) goto fail;
-#if CONFIG_PROXY_WIFI_INJECT_SELFTEST
-    ESP_LOGI("vmess_test","RX buffer memory=%s",esp_ptr_external_ram(s->rx_frame)?"PSRAM":"internal");
-#endif
     s->fd=connect_node(cfg->address,cfg->port); if (s->fd<0) goto fail;
     s->use_ws=!strcmp(cfg->transport,"ws");
     if (s->use_ws) {
@@ -231,17 +226,51 @@ ssize_t vmess_client_read(vmess_client_t *s, void *data, size_t len) {
     }
     if (s->rx_pos==s->rx_len) {
         if (s->rx_counter>UINT16_MAX) { ESP_LOGW("vmess_client","RX nonce limit reached; application must reconnect"); goto fail; }
-        if (receive_all(s,s->rx_frame,2)) goto fail;
-        size_t n=((size_t)s->rx_frame[0]<<8)|s->rx_frame[1];
-        if (n<16 || n>RX_FRAME_MAX || receive_all(s,s->rx_frame+2,n)) goto fail;
-        /* mbedTLS GCM supports identical input/output buffers. Authenticate
-         * the entire chunk before exposing the plaintext to the caller. */
-        if (vmess_open_chunk(s->resp_key,s->resp_iv,(uint16_t)s->rx_counter,s->rx_frame,n+2,s->rx_frame+2,RX_FRAME_MAX,&s->rx_len)) goto fail;
+        uint8_t length[2];
+        if (receive_all(s,length,sizeof(length))) goto fail;
+        size_t n=((size_t)length[0]<<8)|length[1];
+        if (n<16 || n>RX_FRAME_MAX) goto fail;
+        if (s->rx_capacity<n+2) {
+            /* The previous authenticated plaintext has been consumed. Do
+             * not hold both old and new frames during growth on small RAM. */
+            if (s->rx_frame) { mbedtls_platform_zeroize(s->rx_frame,s->rx_capacity); free(s->rx_frame); }
+            s->rx_frame=NULL; s->rx_capacity=0;
+            /* Keep modest headroom for varying chunks without rounding an
+             * 8 KiB chunk up to a full 16 KiB on RAM-constrained devices. */
+            size_t required=n+2, extra=required/8;
+            if (extra<128) extra=128;
+            size_t capacity=(required+extra+255)&~(size_t)255;
+            if (capacity>RX_FRAME_MAX+2) capacity=RX_FRAME_MAX+2;
+#if CONFIG_SPIRAM
+            s->rx_frame=heap_caps_malloc(capacity,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT);
+            if (!s->rx_frame) s->rx_frame=malloc(capacity);
+#else
+            s->rx_frame=malloc(capacity);
+#endif
+            if (!s->rx_frame) goto fail;
+            s->rx_capacity=capacity;
+#if CONFIG_PROXY_WIFI_INJECT_SELFTEST
+            ESP_LOGI("vmess_test","RX buffer memory=%s bytes=%u",esp_ptr_external_ram(s->rx_frame)?"PSRAM":"internal",(unsigned)s->rx_capacity);
+#endif
+        }
+        memcpy(s->rx_frame,length,sizeof(length));
+        if (receive_all(s,s->rx_frame+2,n)) goto fail;
+        /* Authenticate the entire chunk before exposing plaintext. */
+        if (vmess_open_chunk(s->resp_key,s->resp_iv,(uint16_t)s->rx_counter,s->rx_frame,n+2,s->rx_frame+2,s->rx_capacity-2,&s->rx_len)) goto fail;
         s->rx_counter++; s->rx_pos=0;
         if (!s->rx_len) { s->read_done=true; return 0; }
     }
     size_t n=s->rx_len-s->rx_pos; if (n>len) n=len;
-    memcpy(data,s->rx_frame+2+s->rx_pos,n); s->rx_pos+=n; return n;
+    memcpy(data,s->rx_frame+2+s->rx_pos,n); s->rx_pos+=n;
+#if !CONFIG_SPIRAM
+    /* Large authenticated frames otherwise keep scarce internal RAM for the
+     * lifetime of a connection after their plaintext has been consumed. */
+    if (s->rx_pos==s->rx_len && s->rx_capacity>4096) {
+        mbedtls_platform_zeroize(s->rx_frame,s->rx_capacity); free(s->rx_frame);
+        s->rx_frame=NULL; s->rx_capacity=s->rx_pos=s->rx_len=0;
+    }
+#endif
+    return n;
 fail:
     s->failed=true; return -1;
 }
@@ -249,7 +278,7 @@ void vmess_client_close(vmess_client_t *s) {
     if (!s) return;
     if (s->ws_ready) ws_destroy(&s->ws);
     if (s->fd>=0) close(s->fd);
-    if (s->rx_frame) { mbedtls_platform_zeroize(s->rx_frame,RX_FRAME_MAX+2); free(s->rx_frame); }
+    if (s->rx_frame) { mbedtls_platform_zeroize(s->rx_frame,s->rx_capacity); free(s->rx_frame); }
     mbedtls_platform_zeroize(s,sizeof(*s)); free(s);
 }
 void vmess_client_abort(vmess_client_t *s) {
@@ -363,7 +392,6 @@ bool vmess_client_counter_selftest(void) {
     if (recv(peer,frame,sizeof(frame),0)>=0 || (errno!=EAGAIN && errno!=EWOULDBLOCK)) goto done;
     /* Reset only the test object's failure flag to exercise RX independently. */
     atomic_store(&s->failed,false);
-    s->rx_frame=malloc(RX_FRAME_MAX+2);if (!s->rx_frame) goto done;
     s->response_ready=true;s->rx_counter=UINT16_MAX;
     if (vmess_seal_chunk(s->resp_key,s->resp_iv,UINT16_MAX,&byte,1,frame,sizeof(frame),&n)) goto done;
     if (send(peer,frame,n,0)!=(ssize_t)n || vmess_client_read(s,plain,sizeof(plain))!=1 || plain[0]!=byte || s->rx_counter!=65536u) goto done;

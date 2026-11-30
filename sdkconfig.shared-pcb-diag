@@ -1,0 +1,3 @@
+# Test-only diagnostics, snapshot collected in the lwIP TCP/IP core thread.
+CONFIG_PROXY_SHARED_PCB_DIAGNOSTICS=y
+CONFIG_LWIP_CHECK_THREAD_SAFETY=y

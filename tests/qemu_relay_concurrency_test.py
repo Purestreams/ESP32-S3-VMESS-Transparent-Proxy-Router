@@ -13,12 +13,22 @@ import time
 import qemu_transparent_relay_test as base
 
 REQUEST=b'GET /stress HTTP/1.1\r\nHost: test\r\nConnection: close\r\n\r\n'
-BODY=bytes(i%251 for i in range(1024))
-RESPONSE=b'HTTP/1.1 200 OK\r\nContent-Length: 1024\r\nConnection: close\r\n\r\n'+BODY
+RESPONSE_BYTES=int(os.environ.get('PROXY_STRESS_RESPONSE_BYTES','1024'))
+assert 0 <= RESPONSE_BYTES <= 16384
+BODY=bytes(i%251 for i in range(RESPONSE_BYTES))
+RESPONSE=f'HTTP/1.1 200 OK\r\nContent-Length: {RESPONSE_BYTES}\r\nConnection: close\r\n\r\n'.encode()+BODY
 ROUNDS=int(os.environ.get('PROXY_STRESS_ROUNDS','4'))
 CONNECTIONS=int(os.environ.get('PROXY_STRESS_CONNECTIONS','3'))
 MODES=os.environ.get('PROXY_STRESS_MODES','TW')
-assert 1 <= ROUNDS <= 1000 and 1 <= CONNECTIONS <= 8 and MODES and set(MODES) <= {'T', 'W'}
+EXPECT_REJECT=os.environ.get('PROXY_STRESS_EXPECT_REJECT','1')=='1'
+STOP_ON_FULL=os.environ.get('PROXY_STRESS_STOP_ON_MAPPING_RST')=='1'
+RATE=float(os.environ.get('PROXY_STRESS_CONNECTIONS_PER_SECOND','0'))
+assert 0<=RATE<=100
+class MappingFullRejected(Exception):
+    def __init__(self, port, seq, ack, flags, round_no, peers):
+        self.port,self.seq,self.ack,self.flags=port,seq,ack,flags
+        self.round_no,self.peers=round_no,peers
+assert 1 <= ROUNDS <= 10000 and 1 <= CONNECTIONS <= 12 and MODES and set(MODES) <= {'T', 'W'}
 base.BUILD=base.ROOT/os.environ.get('PROXY_STRESS_BUILD','build-relay-test')
 
 
@@ -79,7 +89,7 @@ def serve(listener,ready,release,errors,abort_ready,abort_done):
     except BaseException as e:errors.append(e)
 
 
-def stress(c,ready,release,abort_ready,abort_done,on_held=None):
+def stress(c,ready,release,abort_ready,abort_done,on_held=None,on_drained=None):
     c.settimeout(20)
     port=50999; seq=0x30000000
     base.send_frame(c,packet(port,seq,0,2))
@@ -94,15 +104,23 @@ def stress(c,ready,release,abort_ready,abort_done,on_held=None):
     base.send_frame(c,packet(port,seq,expected,0x14))  # downstream reset
     time.sleep(.5)  # allow the reset to wake and release the firmware slot
     for round_no in range(ROUNDS):
+        round_started=time.monotonic()
         peers={}
         for i in range(CONNECTIONS):
-            port=51000+round_no*10+i; seq=0x10000000+round_no*0x10000+i*0x1000
+            # Reserve distinct ports for all twelve clients plus one excess
+            # connection in each round; avoid overlapping the next round.
+            # Reuse the port range only after 1000 complete rounds. Pacing
+            # must additionally keep reuse beyond the retirement lifetime.
+            port=51000+(round_no%1000)*13+i; seq=(0x10000000+round_no*0x10000+i*0x1000)&0xffffffff
             peers[port]={'send':seq+1,'recv':None,'body':bytearray(),'done':False}
             base.send_frame(c,packet(port,seq,0,2))
         while any(p['recv'] is None for p in peers.values()):
             port,seq,ack,flags,data=recv_packet(c)
             if port not in peers:continue
             peer=peers[port]
+            if STOP_ON_FULL and flags&4:
+                assert flags&0x14==0x14 and seq==0 and ack==peer['send'] and not data,(port,seq,ack,flags)
+                raise MappingFullRejected(port,seq,ack,flags,round_no,peers)
             if peer['recv'] is None:
                 assert flags&0x12==0x12 and ack==peer['send'] and not data
                 peer['recv']=seq+1
@@ -114,20 +132,21 @@ def stress(c,ready,release,abort_ready,abort_done,on_held=None):
         if on_held: on_held(c,round_no)
         # While all slots are held open, the excess connection is accepted by
         # lwIP but must not create another VMess session.
-        extra=51000+round_no*10+CONNECTIONS; seq=0x20000000+round_no*0x10000
-        base.send_frame(c,packet(extra,seq,0,2)); extra_ack=None; extra_done=False
-        extra_deadline=time.monotonic()+20
-        while not extra_done:
-            if time.monotonic()>extra_deadline: raise TimeoutError(f'round {round_no}: excess connection did not complete')
-            port,rseq,ack,flags,data=recv_packet(c)
-            if port!=extra:continue
-            if extra_ack is None:
-                assert flags&0x12==0x12 and ack==seq+1
-                seq+=1;extra_ack=rseq+1
-                base.send_frame(c,packet(extra,seq,extra_ack,0x10))
-            elif flags&4: extra_done=True
-            elif flags&1:
-                extra_ack=rseq+1; base.send_frame(c,packet(extra,seq,extra_ack,0x11));seq+=1;extra_done=True
+        if EXPECT_REJECT:
+            extra=51000+(round_no%1000)*13+CONNECTIONS; seq=(0x20000000+round_no*0x10000)&0xffffffff
+            base.send_frame(c,packet(extra,seq,0,2)); extra_ack=None; extra_done=False
+            extra_deadline=time.monotonic()+20
+            while not extra_done:
+                if time.monotonic()>extra_deadline: raise TimeoutError(f'round {round_no}: excess connection did not complete')
+                port,rseq,ack,flags,data=recv_packet(c)
+                if port!=extra:continue
+                if extra_ack is None:
+                    assert flags&0x12==0x12 and ack==seq+1
+                    seq+=1;extra_ack=rseq+1
+                    base.send_frame(c,packet(extra,seq,extra_ack,0x10))
+                elif flags&4: extra_done=True
+                elif flags&1:
+                    extra_ack=rseq+1; base.send_frame(c,packet(extra,seq,extra_ack,0x11));seq+=1;extra_done=True
         release[round_no].set()
         while not all(p['done'] for p in peers.values()):
             port,rseq,ack,flags,data=recv_packet(c)
@@ -142,7 +161,8 @@ def stress(c,ready,release,abort_ready,abort_done,on_held=None):
                 if rseq+len(data)==peer['recv']:peer['recv']+=1
                 base.send_frame(c,packet(port,peer['send'],peer['recv'],0x10));peer['done']=True
                 assert bytes(peer['body'])==RESPONSE
-        time.sleep(.2)
+        if on_drained:on_drained(round_no)
+        time.sleep(max(0,CONNECTIONS/RATE-(time.monotonic()-round_started)) if RATE else .2)
 
 
 def run(mode,flash,config,temp):

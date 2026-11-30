@@ -42,9 +42,9 @@ def main():
                 '--wifi-fw-ap-password',password,'--save-state'],
                 stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
         with logpath.open('wb') as log:
-            proc=start('configure-me',log)
+            proc=start('',log)
             try:
-                old=wifi.wait_for(port,proc,'/api/config',lambda c:c.get('ap_ssid')=='ESP32-Proxy-AP')
+                old=wifi.wait_for(port,proc,'/api/config',lambda c:c.get('ap_ssid','').startswith('ESP32-Proxy-'))
                 assert old['sta_ssid']==''
                 try:
                     wifi.request(port,'/api/config',host='attacker.example')

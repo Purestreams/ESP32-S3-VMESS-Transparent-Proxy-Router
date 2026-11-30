@@ -21,7 +21,7 @@ def header(port):
     return {'Authorization': 'Basic ' + token}
 
 def redacted(config):
-    result={k:v for k,v in config.items() if k not in ('sta_password','ap_password','uuid')}
+    result={k:v for k,v in config.items() if k not in ('sta_password','uuid')}
     for k in ('sta_password','ap_password','uuid'):
         result[k+'_set']=bool(config.get(k,''))
     return result

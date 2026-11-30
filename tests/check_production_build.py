@@ -19,8 +19,13 @@ stack=re.search(r'^#define CONFIG_LWIP_TCPIP_TASK_STACK_SIZE (\d+)$',config,re.M
 assert stack and int(stack.group(1))>=4096, 'CONFIG_LWIP_TCPIP_TASK_STACK_SIZE must be at least 4096 bytes'
 mailbox=re.search(r'^#define CONFIG_LWIP_TCP_RECVMBOX_SIZE (\d+)$',config,re.M)
 assert mailbox and int(mailbox.group(1))>=16, 'CONFIG_LWIP_TCP_RECVMBOX_SIZE must be at least 16'
-for forbidden in ('CONFIG_FREERTOS_UNICORE','CONFIG_PROXY_QEMU_OPENETH','CONFIG_PROXY_NETWORK_BENCHMARK','CONFIG_PROXY_DIRECT_VMESS_BENCHMARK','CONFIG_PROXY_TEST_BRIDGE_NODELAY','CONFIG_PROXY_TEST_RAW_RELAY','CONFIG_PROXY_TEST_RELAY_PROFILE','CONFIG_PROXY_TEST_MBOX_TRACE','CONFIG_PROXY_WIFI_INJECT_SELFTEST','CONFIG_PROXY_TEST_LOCAL_SNTP','CONFIG_PROXY_TEST_PUBLIC_SNTP','CONFIG_PROXY_TEST_SNTP_FAILOVER'):
+for forbidden in ('CONFIG_PROXY_HEAP_FORENSICS','CONFIG_HEAP_TRACING_STANDALONE','CONFIG_PROXY_SHARED_ABORTIVE_CLOSE_TEST','CONFIG_PROXY_TEST_EVENT_VMESS','CONFIG_PROXY_TEST_SHARED_RELAY_CORE','CONFIG_PROXY_TEST_WS_PSRAM_HANDSHAKE','CONFIG_FREERTOS_UNICORE','CONFIG_PROXY_QEMU_OPENETH','CONFIG_PROXY_NETWORK_BENCHMARK','CONFIG_PROXY_DIRECT_VMESS_BENCHMARK','CONFIG_PROXY_TEST_BRIDGE_NODELAY','CONFIG_PROXY_TEST_RAW_RELAY','CONFIG_PROXY_TEST_RELAY_PROFILE','CONFIG_PROXY_TEST_MBOX_TRACE','CONFIG_PROXY_WIFI_INJECT_SELFTEST','CONFIG_PROXY_TEST_LOCAL_SNTP','CONFIG_PROXY_TEST_PUBLIC_SNTP','CONFIG_PROXY_TEST_SNTP_FAILOVER'):
     assert not re.search(rf'^#define {forbidden} 1$',config,re.M),f'{forbidden} enabled'
+for name in re.findall(r'^config (PROXY_\w+)',(ROOT/'main/Kconfig.projbuild').read_text(),re.M):
+    if name.startswith('PROXY_TEST_') or name.endswith('_SELFTEST') or name.endswith('_TEST'):
+        assert not re.search(rf'^#define CONFIG_{name} 1$',config,re.M),f'CONFIG_{name} enabled in production'
+for name in ('PROXY_EXPERIMENTAL_SHARED_WORKER','PROXY_SHARED_BOUNDARY_EOF_COMPAT','PROXY_SHARED_PCB_DIAGNOSTICS'):
+    assert not re.search(rf'^#define CONFIG_{name} 1$',config,re.M),f'CONFIG_{name} enabled in production'
 obj=build/'esp-idf/main/CMakeFiles/__idf_main.dir/vmess_crypto.c.obj'
 gcm=list((build/'esp-idf/mbedtls').rglob('esp_aes_gcm.c.obj'))
 assert len(gcm)==1, f'expected one IDF AES GCM object, got {gcm}'

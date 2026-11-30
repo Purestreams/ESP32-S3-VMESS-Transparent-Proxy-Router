@@ -78,7 +78,7 @@ def main():
                     log.flush(); text = log_path.read_text(errors='replace')
                     if 'vmess_crypto_test: FAIL' in text:
                         raise AssertionError(text[-5000:])
-                    if 'vmess_crypto_test: PASS' in text:
+                    if any('vmess_crypto_test: PASS' in line and line.endswith('\n') for line in text.splitlines(keepends=True)):
                         verify(text)
                         assert 'single 2048-byte chunk, counter exhaustion, authenticated EOF and TCP activity timeout' in text
                         cfg=(BUILD/'config/sdkconfig.h').read_text()

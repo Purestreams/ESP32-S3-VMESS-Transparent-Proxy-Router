@@ -1,0 +1,5 @@
+# Diagnostic build only; alter allocator instrumentation, not TCP capacity.
+CONFIG_HEAP_POISONING_LIGHT=y
+CONFIG_HEAP_TRACING_STANDALONE=y
+CONFIG_HEAP_TRACING_STACK_DEPTH=4
+CONFIG_PROXY_HEAP_FORENSICS=y

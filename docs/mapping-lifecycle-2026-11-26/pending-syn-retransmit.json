@@ -1,0 +1,18 @@
+{
+  "result": "PASS",
+  "same_client_port": 52000,
+  "old_destination": "8.8.8.8:80",
+  "new_destination": "9.9.9.9:80",
+  "delayed": [
+    "ACK",
+    "FIN",
+    "data",
+    "SYN"
+  ],
+  "same_four_tuple_after_expiry": false,
+  "old_packets_after_same_tuple_reuse": false,
+  "responses_exact": true,
+  "forwarded": 2,
+  "scope": "AP packet injection, not physical Wi-Fi",
+  "pending_syn_retransmitted_same_server_isn": true
+}

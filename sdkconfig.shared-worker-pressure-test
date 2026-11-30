@@ -1,0 +1,2 @@
+# Diagnostic only: experimental snapshot-based heap pressure controller.
+CONFIG_PROXY_SHARED_MEMORY_PRESSURE_TEST=y

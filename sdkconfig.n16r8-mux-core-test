@@ -1,0 +1,6 @@
+# Compile the isolated raw I/O core; not wired to the production proxy.
+CONFIG_PROXY_TEST_SHARED_RELAY_CORE=y
+# Loopback test uses four sockets for each simulated relay; this is not a production tuning profile.
+CONFIG_PROXY_TEST_SHARED_RELAY_PAIRS=12
+CONFIG_LWIP_MAX_SOCKETS=56
+CONFIG_LWIP_MAX_ACTIVE_TCP=64

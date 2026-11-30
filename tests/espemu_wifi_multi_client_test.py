@@ -33,7 +33,7 @@ def run(mode,temp):
         xray=subprocess.Popen([base.XRAY,'run','-config',str(cfg)],stdout=xo,stderr=subprocess.STDOUT);proc=None
         try:
             proc=subprocess.Popen([wifi.EMU,'--chip','esp32s3','--firmware',str(flash),'--net',f'user,net=10.0.2.0/24,hostfwd=tcp:127.0.0.1:{web}-:80',
-                                   '--wifi-ssid','myssid','--wifi-password','mypassword','--wifi-fw-ap-password','configure-me','--save-state'],
+                                   '--wifi-ssid','myssid','--wifi-password','mypassword','--wifi-fw-ap-password','','--save-state'],
                                   stdin=subprocess.DEVNULL,stdout=out,stderr=subprocess.STDOUT)
             wifi.wait_for(web,proc,'/api/config',lambda c:True)
             node=dict(wifi.CONFIG,port=19002 if mode=='W' else 19001,transport='ws' if mode=='W' else 'tcp',path='/vmess',host='example.test')
@@ -51,6 +51,9 @@ def run(mode,temp):
                 time.sleep(.1)
             else:raise TimeoutError('test bridge did not finish cleanup')
             after=wifi.wait_for(web,proc,'/api/status',lambda s:s.get('forwarded_connections')==2 and s.get('active_connections')==0 and s.get('free_heap',0)+8192>=before['free_heap'],timeout=20)
+            if os.environ.get('WIFI_EXPECT_SHARED')=='1':
+                shared_count=log.read_text(errors='replace').count('shared_vmess: accepted transparent VMess TCP session')
+                assert shared_count==(2 if mode=='T' else 0),shared_count
             xo.flush();assert xlog.read_text(errors='replace').count('accepted tcp:8.8.8.8:80')==2
             print(json.dumps({'mode':mode,'result':'PASS','forwarded':2,'heap_before':before['free_heap'],
                               'heap_after':after['free_heap'],'scope':'two injected AP IP clients; simulated Wi-Fi STA; no physical RF'}),flush=True)

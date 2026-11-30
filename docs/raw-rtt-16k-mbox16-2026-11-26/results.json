@@ -1,0 +1,105 @@
+{
+  "scope": "isolated network namespace; QEMU OpenETH raw TCP via TAP; host-to-ESP packet delay/loss only; no VMess, AP, Wi-Fi or physical hardware",
+  "payload_bytes": 65536,
+  "repeats": 1,
+  "loss_percent_one_way": 0,
+  "netem_seed": null,
+  "cases": [
+    {
+      "profile": "16k",
+      "netem_one_way_ms": 10,
+      "result": "PASS",
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 0.541,
+      "mbps": 0.9691,
+      "host_tcp_rtt_ms": 12.162,
+      "host_tcp_retransmits": 12,
+      "observed_qdisc_drops": 0
+    },
+    {
+      "profile": "16k",
+      "netem_one_way_ms": 10,
+      "result": "PASS",
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 0.0755,
+      "mbps": 6.946,
+      "host_tcp_rtt_ms": 10.587,
+      "host_tcp_retransmits": 0,
+      "observed_qdisc_drops": 0
+    },
+    {
+      "profile": "16k",
+      "netem_one_way_ms": 50,
+      "result": "PASS",
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 3.31,
+      "mbps": 0.1584,
+      "host_tcp_rtt_ms": 52.499,
+      "host_tcp_retransmits": 16,
+      "observed_qdisc_drops": 0
+    },
+    {
+      "profile": "16k",
+      "netem_one_way_ms": 50,
+      "result": "PASS",
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 0.3598,
+      "mbps": 1.4574,
+      "host_tcp_rtt_ms": 50.701,
+      "host_tcp_retransmits": 0,
+      "observed_qdisc_drops": 0
+    },
+    {
+      "profile": "16k",
+      "netem_one_way_ms": 100,
+      "result": "PASS",
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 2.6916,
+      "mbps": 0.1948,
+      "host_tcp_rtt_ms": 101.003,
+      "host_tcp_retransmits": 11,
+      "observed_qdisc_drops": 0
+    },
+    {
+      "profile": "16k",
+      "netem_one_way_ms": 100,
+      "result": "PASS",
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 0.6109,
+      "mbps": 0.8582,
+      "host_tcp_rtt_ms": 100.417,
+      "host_tcp_retransmits": 0,
+      "observed_qdisc_drops": 0
+    },
+    {
+      "profile": "16k",
+      "netem_one_way_ms": 200,
+      "result": "PASS",
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 4.7826,
+      "mbps": 0.1096,
+      "host_tcp_rtt_ms": 203.269,
+      "host_tcp_retransmits": 8,
+      "observed_qdisc_drops": 0
+    },
+    {
+      "profile": "16k",
+      "netem_one_way_ms": 200,
+      "result": "PASS",
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 1.2065,
+      "mbps": 0.4345,
+      "host_tcp_rtt_ms": 200.516,
+      "host_tcp_retransmits": 0,
+      "observed_qdisc_drops": 0
+    }
+  ]
+}

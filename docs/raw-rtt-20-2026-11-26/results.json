@@ -1,0 +1,81 @@
+{
+  "scope": "isolated network namespace; QEMU OpenETH raw TCP via TAP; host-to-ESP packet delay/loss only; no VMess, AP, Wi-Fi or physical hardware",
+  "payload_bytes": 65536,
+  "repeats": 1,
+  "loss_percent_one_way": 0,
+  "netem_seed": null,
+  "cases": [
+    {
+      "profile": "2mss",
+      "netem_one_way_ms": 20,
+      "result": "PASS",
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 0.5309,
+      "mbps": 0.9875,
+      "host_tcp_rtt_ms": 21.651,
+      "host_tcp_retransmits": 0,
+      "observed_qdisc_drops": 0
+    },
+    {
+      "profile": "2mss",
+      "netem_one_way_ms": 20,
+      "result": "PASS",
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 0.4761,
+      "mbps": 1.1012,
+      "host_tcp_rtt_ms": 20.583,
+      "host_tcp_retransmits": 0,
+      "observed_qdisc_drops": 0
+    },
+    {
+      "profile": "4mss",
+      "netem_one_way_ms": 20,
+      "result": "PASS",
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 0.5478,
+      "mbps": 0.957,
+      "host_tcp_rtt_ms": 20.945,
+      "host_tcp_retransmits": 3,
+      "observed_qdisc_drops": 0
+    },
+    {
+      "profile": "4mss",
+      "netem_one_way_ms": 20,
+      "result": "PASS",
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 0.2521,
+      "mbps": 2.0793,
+      "host_tcp_rtt_ms": 20.439,
+      "host_tcp_retransmits": 0,
+      "observed_qdisc_drops": 0
+    },
+    {
+      "profile": "16k",
+      "netem_one_way_ms": 20,
+      "result": "PASS",
+      "direction": "host_to_esp",
+      "bytes": 65536,
+      "seconds": 2.0647,
+      "mbps": 0.2539,
+      "host_tcp_rtt_ms": 30.403,
+      "host_tcp_retransmits": 26,
+      "observed_qdisc_drops": 0
+    },
+    {
+      "profile": "16k",
+      "netem_one_way_ms": 20,
+      "result": "PASS",
+      "direction": "esp_to_host",
+      "bytes": 65536,
+      "seconds": 0.127,
+      "mbps": 4.128,
+      "host_tcp_rtt_ms": 20.518,
+      "host_tcp_retransmits": 0,
+      "observed_qdisc_drops": 0
+    }
+  ]
+}

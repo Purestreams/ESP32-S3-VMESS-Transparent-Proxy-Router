@@ -1,0 +1,234 @@
+{
+  "mode": "T",
+  "result": "PASS",
+  "rounds": 25,
+  "concurrent": 4,
+  "response_bytes": 1024,
+  "dns_per_round": 0,
+  "web_per_round": 0,
+  "device_info_checked": false,
+  "forwarded": 101,
+  "psram": "disabled",
+  "recovery_delay_seconds": 130,
+  "baseline_internal": 180824,
+  "baseline_largest": 116736,
+  "final_internal": 172340,
+  "final_largest": 79872,
+  "allocation_failed_attempts": 0,
+  "memory_rejections": 0,
+  "held_samples": [
+    {
+      "active_connections": 4,
+      "internal_heap_free": 164612,
+      "internal_heap_minimum": 153784,
+      "internal_heap_largest": 92160,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 155584,
+      "internal_heap_minimum": 128192,
+      "internal_heap_largest": 79872,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 154700,
+      "internal_heap_minimum": 127340,
+      "internal_heap_largest": 79872,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 154036,
+      "internal_heap_minimum": 126660,
+      "internal_heap_largest": 79872,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 153212,
+      "internal_heap_minimum": 126456,
+      "internal_heap_largest": 79872,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 152352,
+      "internal_heap_minimum": 124964,
+      "internal_heap_largest": 79872,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 151516,
+      "internal_heap_minimum": 124964,
+      "internal_heap_largest": 79872,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 150736,
+      "internal_heap_minimum": 123312,
+      "internal_heap_largest": 79872,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 149844,
+      "internal_heap_minimum": 122452,
+      "internal_heap_largest": 75776,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 148984,
+      "internal_heap_minimum": 122452,
+      "internal_heap_largest": 79872,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 148148,
+      "internal_heap_minimum": 120748,
+      "internal_heap_largest": 79872,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 147288,
+      "internal_heap_minimum": 120496,
+      "internal_heap_largest": 79872,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 146452,
+      "internal_heap_minimum": 119684,
+      "internal_heap_largest": 79872,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 145592,
+      "internal_heap_minimum": 118172,
+      "internal_heap_largest": 71680,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 145176,
+      "internal_heap_minimum": 117364,
+      "internal_heap_largest": 79872,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 145216,
+      "internal_heap_minimum": 117364,
+      "internal_heap_largest": 71680,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 145184,
+      "internal_heap_minimum": 117364,
+      "internal_heap_largest": 71680,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 145184,
+      "internal_heap_minimum": 116952,
+      "internal_heap_largest": 79872,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 145172,
+      "internal_heap_minimum": 116912,
+      "internal_heap_largest": 69632,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 145204,
+      "internal_heap_minimum": 116020,
+      "internal_heap_largest": 77824,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 145160,
+      "internal_heap_minimum": 116020,
+      "internal_heap_largest": 71680,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 145160,
+      "internal_heap_minimum": 116020,
+      "internal_heap_largest": 79872,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 145144,
+      "internal_heap_minimum": 116020,
+      "internal_heap_largest": 75776,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 145176,
+      "internal_heap_minimum": 116008,
+      "internal_heap_largest": 79872,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    },
+    {
+      "active_connections": 4,
+      "internal_heap_free": 145128,
+      "internal_heap_minimum": 116008,
+      "internal_heap_largest": 79872,
+      "peak_connections": 4,
+      "capacity_rejections": 0
+    }
+  ],
+  "heap_before": 180540,
+  "heap_immediate": 159664,
+  "heap_after": 172056,
+  "minimum_free_heap": 116008,
+  "minimum_internal_heap": 116008,
+  "minimum_psram_heap": 0,
+  "maximum_rx_buffer_bytes": null,
+  "minimum_upload_stack": 0,
+  "maximum_upload_read": 0,
+  "minimum_relay_stack": 0,
+  "minimum_dns_stack": 0,
+  "minimum_lwip_stack": 2344,
+  "scope": "simulated Wi-Fi AP netif and STA; IP injection; host time; no physical RF"
+}

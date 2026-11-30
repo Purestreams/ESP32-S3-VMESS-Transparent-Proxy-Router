@@ -1,0 +1,2 @@
+# Test-only shared VMess transparent path; retain the normal relay for WS/direct.
+CONFIG_PROXY_EXPERIMENTAL_SHARED_WORKER=y

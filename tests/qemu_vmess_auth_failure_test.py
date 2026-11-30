@@ -20,7 +20,9 @@ base.BUILD=base.ROOT/os.environ.get('PROXY_TEST_BUILD','build-relay-test')
 WS_FRAME_FAILURE=os.environ.get('PROXY_TEST_WS_FRAME_FAILURE')=='1'
 LATE_FRAME_FAILURE=os.environ.get('PROXY_TEST_LATE_FRAME_FAILURE')=='1'
 if WS_FRAME_FAILURE and LATE_FRAME_FAILURE:raise ValueError('choose only one failure mode')
-AUTHENTICATED=b'authenticated response'
+LATE_LARGE=os.environ.get('PROXY_TEST_LATE_LARGE')=='1'
+if LATE_LARGE and not LATE_FRAME_FAILURE:raise ValueError('large late-frame test requires PROXY_TEST_LATE_FRAME_FAILURE=1')
+AUTHENTICATED=bytes(i%251 for i in range(8192)) if LATE_LARGE else b'authenticated response'
 FAILURE_COUNT=int(os.environ.get('PROXY_TEST_FAILURE_COUNT','4'))
 if not 1<=FAILURE_COUNT<=100:
     raise ValueError('PROXY_TEST_FAILURE_COUNT must be between 1 and 100')
@@ -50,7 +52,7 @@ def bad_server(listener,mode,errors,done):
                         stream.write(wire+encrypted)
                         valid=AESGCM(rk).encrypt(b'\0\0'+ri[2:12],AUTHENTICATED,None)
                         stream.write(len(valid).to_bytes(2,'big')+valid)
-                        time.sleep(.5)
+                        time.sleep(1.5 if LATE_LARGE else .5)
                         bad=bytearray(AESGCM(rk).encrypt(b'\0\1'+ri[2:12],b'forged',None));bad[-1]^=1
                         stream.write(len(bad).to_bytes(2,'big')+bad)
                     else:
@@ -116,6 +118,7 @@ def run(mode,flash,temp):
                 assert states==[2]*FAILURE_COUNT+[1],f'expected failures followed by recovery, got {states}'
             failure=(f'{FAILURE_COUNT} forged chunks after authenticated data' if LATE_FRAME_FAILURE else
                      f'{FAILURE_COUNT} invalid WebSocket frames' if WS_FRAME_FAILURE else f'{FAILURE_COUNT} forged response tags')
+            if LATE_LARGE:failure+=' (after 8192-byte authenticated chunk)'
             print(f'PASS {mode}: {failure} aborted open uploads, then a valid relay succeeded; heap before={m.group(1)} after={m.group(2)}')
         except BaseException:
             out.flush();print(log.read_text(errors='replace')[-6000:]);raise

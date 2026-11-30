@@ -1,0 +1,2 @@
+# Hardware lab only: explicitly disable external RAM.
+# CONFIG_SPIRAM is not set

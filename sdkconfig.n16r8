@@ -1,0 +1,15 @@
+# ESP32-S3-WROOM-1-N16R8: 16 MiB quad flash, 8 MiB octal PSRAM.
+# Layer after sdkconfig.defaults in a fresh build directory.
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_TYPE_ESPPSRAM64=y
+CONFIG_SPIRAM_SPEED_40M=y
+CONFIG_SPIRAM_USE_MALLOC=y
+# Experimental capacity: validated in simulation, not yet on actual RF.
+CONFIG_PROXY_MAX_RELAY_CONNECTIONS=6
+CONFIG_LWIP_MAX_ACTIVE_TCP=24
+# Larger outgoing chunks can improve the VMess per-session byte ceiling;
+# actual chunk sizes depend on the traffic and remain bounded by nonce count.
+CONFIG_PROXY_TX_CHUNK_BYTES=8192

@@ -171,7 +171,7 @@ def run(mode,temp):
                         lan_done.set()
                     except BaseException as e:errors.append(e);lan_done.set()
                 lan_thread=threading.Thread(target=lan_server,daemon=True);lan_thread.start()
-            cmd=[wifi.EMU,'--chip','esp32s3','--firmware',str(flash),'--net',f'user,net=10.0.2.0/24,hostfwd=tcp:127.0.0.1:{web_port}-:80','--wifi-ssid','myssid','--wifi-password','mypassword','--wifi-fw-ap-password','configure-me','--save-state']
+            cmd=[wifi.EMU,'--chip','esp32s3','--firmware',str(flash),'--net',f'user,net=10.0.2.0/24,hostfwd=tcp:127.0.0.1:{web_port}-:80','--wifi-ssid','myssid','--wifi-password','mypassword','--wifi-fw-ap-password','','--save-state']
             if os.environ.get('WIFI_TEST_PSRAM'):cmd+=['--psram-size',os.environ['WIFI_TEST_PSRAM']]
             proc=subprocess.Popen(cmd,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
             wifi.wait_for(web_port,proc,'/api/config',lambda c:True)
@@ -180,7 +180,7 @@ def run(mode,temp):
             status=wifi.wait_for(web_port,proc,'/api/status',lambda s:s.get('sta_connected') and s.get('napt_enabled') and (not LOCAL_SNTP or s.get('time_synced')),timeout=90)
             if os.environ.get('PROXY_TEST_PRESERVE_SECRETS')=='1':
                 stored=json.loads(wifi.request(web_port,'/api/config'))
-                assert all(k not in stored for k in ('sta_password','ap_password','uuid'))
+                assert all(k not in stored for k in ('sta_password','uuid'))
                 log.flush(); boot_count=logpath.read_text(errors='replace').count('main_task: Calling app_main()')
                 assert b'Saved' in wifi.request(web_port,'/api/config',stored)
                 deadline=time.monotonic()+30

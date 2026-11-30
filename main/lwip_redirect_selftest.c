@@ -14,6 +14,7 @@
 #include "lwip/lwip_napt.h"
 #include "subnet_utils.h"
 #include "lwip_redirect.h"
+#include "proxy_mode.h"
 #include "ipv4_reassembly.h"
 #include "lwip/timeouts.h"
 #include "apps/dhcpserver/dhcpserver.h"
@@ -488,6 +489,28 @@ static void run(void *arg) {
     p=syn(0xc0a80101,80,false,false); if (!p) goto fail;
     if (lwip_redirect_ip4_input(p,&fake)!=0) goto fail;
     pbuf_free(p);
+    /* Proxy mode must drop ordinary public UDP without changing NTP or LAN. */
+    p=udp_packet(0xc0a80402u,0x08080808u,52000,443);if (!p) goto fail;
+    if (lwip_redirect_ip4_input(p,&fake)!=1) { pbuf_free(p);ESP_LOGE("redirect_test","public UDP escaped");goto fail; }
+    proxy_udp_diagnostic_t udp_diag[PROXY_UDP_DIAG_CAPACITY];uint32_t udp_untracked=0;
+    unsigned udp_count=lwip_redirect_udp_snapshot(udp_diag,PROXY_UDP_DIAG_CAPACITY,&udp_untracked);
+    bool udp_found=false;
+    for(unsigned i=0;i<udp_count;i++) if(udp_diag[i].client==0xc0a80402u && udp_diag[i].target==0x08080808u && udp_diag[i].port==443 && udp_diag[i].packets==1) udp_found=true;
+    if(!udp_found || udp_untracked) { ESP_LOGE("redirect_test","UDP diagnostics missing");goto fail; }
+    /* The table cannot grow under a stream of distinct destinations. */
+    for(unsigned i=0;i<PROXY_UDP_DIAG_CAPACITY+2;i++) {
+        p=udp_packet(0xc0a80402u,0x08080808u,52000,(uint16_t)(10000+i));if(!p) goto fail;
+        if(lwip_redirect_ip4_input(p,&fake)!=1) { pbuf_free(p);goto fail; }
+    }
+    udp_count=lwip_redirect_udp_snapshot(udp_diag,PROXY_UDP_DIAG_CAPACITY,&udp_untracked);
+    if(udp_count!=PROXY_UDP_DIAG_CAPACITY || udp_untracked!=3) { ESP_LOGE("redirect_test","UDP diagnostics capacity");goto fail; }
+    proxy_mode_toggle();
+    p=udp_packet(0xc0a80402u,0x08080808u,52000,443);if (!p) { proxy_mode_toggle();goto fail; }
+    if(lwip_redirect_ip4_input(p,&fake)!=0) { proxy_mode_toggle();ESP_LOGE("redirect_test","direct UDP blocked");goto fail; }
+    pbuf_free(p);proxy_mode_toggle();
+    p=udp_packet(0xc0a80402u,0xc0a80101u,52000,1900);if (!p) goto fail;
+    if(lwip_redirect_ip4_input(p,&fake)!=0) { ESP_LOGE("redirect_test","LAN UDP dropped");goto fail; }
+    pbuf_free(p);
     /* A blanket 192.0.0.0/16 bypass wrongly excluded public destinations. */
     const uint32_t addresses[]={0xc0000101u,0xc0000009u,0xc000000au,0xc0000008u,0xc0000201u};
     for (unsigned i=0;i<sizeof(addresses)/sizeof(addresses[0]);i++) {
@@ -527,12 +550,15 @@ static void run(void *arg) {
     p=syn(0x0b020405,80,false,false); if (!p) goto fail;
     if (lwip_redirect_ip4_input(p,&fake)!=0 || pbuf_copy_partial(p,modified,40,0)!=40 || read32(modified+16)!=0xc0a80401) goto fail;
     pbuf_free(p);
-    uint8_t ntp[28]={0}; ntp[0]=0x45; put16(ntp+2,28); ntp[8]=64; ntp[9]=17;
-    put32(ntp+12,0xc0a80402); put32(ntp+16,0x08080808); put16(ntp+20,12345); put16(ntp+22,123); put16(ntp+24,8);
+    uint8_t ntp[76]={0}; ntp[0]=0x45; put16(ntp+2,sizeof(ntp)); ntp[8]=64; ntp[9]=17;
+    put32(ntp+12,0xc0a80402); put32(ntp+16,0x08080808); put16(ntp+20,12345); put16(ntp+22,123); put16(ntp+24,56);ntp[28]=0x23;
     uint16_t ip_sum=inet_chksum(ntp,20); memcpy(ntp+10,&ip_sum,2);
     p=pbuf_alloc(PBUF_RAW,sizeof(ntp),PBUF_RAM); if (!p || pbuf_take(p,ntp,sizeof(ntp))!=ERR_OK) goto fail;
     if (lwip_redirect_ip4_input(p,&fake)!=0) goto fail;
     pbuf_free(p);
+    ntp[28]=0x24; /* Server mode must not use the client NTP exception. */
+    p=pbuf_alloc(PBUF_RAW,sizeof(ntp),PBUF_RAM);if(!p || pbuf_take(p,ntp,sizeof(ntp))!=ERR_OK) goto fail;
+    if(lwip_redirect_ip4_input(p,&fake)!=1) { pbuf_free(p);ESP_LOGE("redirect_test","invalid NTP forwarded");goto fail; }
     lwip_redirect_release(0xc0a80402,40000); lwip_redirect_release(0xc0a80402,40001);
     IP4_ADDR(&ip,10,1,0,1); IP4_ADDR(&mask,255,255,255,0); IP4_ADDR(&gw,10,1,0,254);
     netif_set_addr(&upstream,&ip,&mask,&gw);
@@ -573,6 +599,9 @@ static void run(void *arg) {
     if (lwip_redirect_ip4_input(spoof_first,&fake)!=1) { pbuf_free(spoof_first);goto fail; }
     if (proxy_ipv4_reassembly_pending()) { ESP_LOGE("redirect_test","pending reassembly present");goto fail; }
     ESP_LOGI("redirect_test","source guard: spoofed addresses and fragments dropped; local and DHCP destinations preserved");
+    /* The remaining NAPT/fragment vectors carry synthetic non-NTP payloads;
+     * exercise generic routing in explicit direct mode. */
+    proxy_mode_toggle();
     p=udp_packet(0xc0a80402,0x08080808,52000,123); if (!p) goto fail; ip4_input(p,&fake);
     if (!udp_valid(upstream_packet,upstream_len,0x0a010001,0x08080808,123)) goto fail;
     uint16_t mapped=read16(upstream_packet+20);
@@ -615,6 +644,7 @@ static void run(void *arg) {
     }
     if (!ttl_zero_forward_check(mapped)) { ESP_LOGE("redirect_test","TTL zero forwarding or local delivery failed");goto fail; }
     if (!large_forward_check()) { ESP_LOGE("redirect_test","large NAPT forwarding failed");goto fail; }
+    proxy_mode_toggle();
     if (!flow_lifetime_check() || !flow_capacity_check()) goto fail;
     for (int i=0;i<3;i++) {
         p=udp_packet(0xc0a80402,0x08080808,53000+i,123); if (!p) goto fail;

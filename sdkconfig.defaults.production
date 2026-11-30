@@ -1,0 +1,5 @@
+# Layer after sdkconfig.defaults; existing production relay, no experiment.
+# CONFIG_PROXY_EXPERIMENTAL_SHARED_WORKER is not set
+# CONFIG_PROXY_SHARED_ABORTIVE_CLOSE_TEST is not set
+# CONFIG_PROXY_SHARED_BOUNDARY_EOF_COMPAT is not set
+# CONFIG_PROXY_WIFI_INJECT_SELFTEST is not set

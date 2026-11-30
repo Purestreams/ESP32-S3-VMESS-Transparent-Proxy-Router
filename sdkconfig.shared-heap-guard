@@ -1,0 +1,2 @@
+# Simulation-only diagnostic build; changes allocator behavior and memory use.
+CONFIG_HEAP_POISONING_LIGHT=y

@@ -7,6 +7,7 @@ this is a local interoperability test fixture, not a general-purpose server.
 import base64
 import hashlib
 import json
+import os
 import socket
 import struct
 import subprocess
@@ -23,6 +24,9 @@ from qemu_vmess_crypto_test import kdf
 UUID=bytes.fromhex(base.UUID.replace('-',''))
 CMD_KEY=hashlib.md5(UUID+b'c48619fe-8f02-49e0-b9e9-edf763e17e21').digest()
 GUID='258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
+VARIABLE_CHUNKS=os.environ.get('PROXY_TEST_VARIABLE_CHUNKS')=='1'
+CHUNK_SIZES=(1,127,2048,16384,128,16384)
+if VARIABLE_CHUNKS:base.RESPONSE=bytes(i%251 for i in range(sum(CHUNK_SIZES)))
 
 
 class Stream:
@@ -63,7 +67,7 @@ class Stream:
         assert bytes(v^mask[i%4] for i,v in enumerate(data))==b'ping'
 
 
-def open_header(stream):
+def open_header(stream, expected_destination=None):
     auth=stream.read(16);length=stream.read(18);nonce=stream.read(8)
     aes=Cipher(algorithms.AES(kdf(CMD_KEY,b'AES Auth ID Encryption')[:16]),modes.ECB()).decryptor()
     plain=aes.update(auth)+aes.finalize()
@@ -75,7 +79,8 @@ def open_header(stream):
     data=AESGCM(kdf(CMD_KEY,b'VMess Header AEAD Key',auth,nonce)[:16]).decrypt(
         kdf(CMD_KEY,b'VMess Header AEAD Nonce',auth,nonce)[:12],stream.read(n+16),auth)
     assert data[0]==1 and data[34:38]==bytes([1,3,0,1])
-    assert data[38:45]==b'\x00\x50\x01\x08\x08\x08\x08'
+    if expected_destination is None:expected_destination=b'\x00\x50\x01\x08\x08\x08\x08'
+    assert data[38:45]==expected_destination
     fnv=2166136261
     for x in data[:-4]:fnv=((fnv^x)*16777619)&0xffffffff
     assert data[-4:]==fnv.to_bytes(4,'big')
@@ -88,7 +93,13 @@ def write_response(stream,key,iv,marker,payload):
     hlen=AESGCM(kdf(rk,b'AEAD Resp Header Len Key')[:16]).encrypt(kdf(ri,b'AEAD Resp Header Len IV')[:12],len(header).to_bytes(2,'big'),None)
     encrypted=AESGCM(kdf(rk,b'AEAD Resp Header Key')[:16]).encrypt(kdf(ri,b'AEAD Resp Header IV')[:12],header,None)
     stream.write(hlen+encrypted)
-    for counter,chunk in enumerate((payload,b'')):
+    if VARIABLE_CHUNKS:
+        sizes=CHUNK_SIZES; chunks=[];offset=0
+        for size in sizes: chunks.append(payload[offset:offset+size]);offset+=size
+        assert offset==len(payload)
+        chunks.append(b'')
+    else:chunks=(payload,b'')
+    for counter,chunk in enumerate(chunks):
         cipher=AESGCM(rk).encrypt(counter.to_bytes(2,'big')+ri[2:12],chunk,None)
         stream.write(len(cipher).to_bytes(2,'big')+cipher)
 
@@ -145,6 +156,7 @@ def run(mode,flash,temp):
             assert not errors and saw_eof.is_set() and complete.is_set() and not any(t.is_alive() for t in threads),errors
             base.wait_line(qlog,'relay_test: DONE',qemu)
             extra='; WebSocket ping/pong after request EOF' if mode=='W' else ''
+            if VARIABLE_CHUNKS:extra+='; authenticated receive chunks 1, 127, 2048, 16384, 128 and 16384 bytes'
             print(f'PASS {mode}: mock VMess server sent target TCP FIN; EOF-dependent target returned full response{extra}')
         except BaseException:
             out.flush();print(qlog.read_text(errors='replace')[-6000:]);raise

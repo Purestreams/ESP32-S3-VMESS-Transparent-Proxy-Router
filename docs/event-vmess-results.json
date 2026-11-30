@@ -1,0 +1,44 @@
+{
+  "scope": "QEMU OpenETH no PSRAM; 12 direct VMess TCP sessions, one select task, Xray local HTTP barrier, one slow response; not AP/STA or transparent proxy",
+  "runs": [
+    {
+      "completed": 12,
+      "internal_before": 308392,
+      "internal_held": 270324,
+      "internal_after": 312280
+    },
+    {
+      "completed": 12,
+      "internal_before": 308392,
+      "internal_held": 271948,
+      "internal_after": 312280
+    },
+    {
+      "completed": 12,
+      "internal_before": 308392,
+      "internal_held": 272088,
+      "internal_after": 312280
+    }
+  ],
+  "security": "bad response tag rejected; duplicate direction state initialization rejected",
+  "limitations": [
+    "fixed 2048-byte receive buffer per session",
+    "no shared frame pool",
+    "no websocket",
+    "no transparent redirection",
+    "short HTTP responses only",
+    "no physical hardware"
+  ],
+  "four_slow": {
+    "result": "PASS",
+    "released_only_after": 8,
+    "sessions_waiting": 4,
+    "metrics": {
+      "completed": 12,
+      "internal_before": 308392,
+      "internal_held": 272068,
+      "internal_after": 312280
+    },
+    "scope": "responses withheld; no shared frame-pool saturation test"
+  }
+}

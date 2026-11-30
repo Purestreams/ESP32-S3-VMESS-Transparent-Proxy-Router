@@ -1,0 +1,25 @@
+I (10729) shared_vmess: pcb local_port=57112 remote_port=19001 state=4 snd_buf=2880 snd_queue=0 rcv_wnd=2880 unsent_seg=0 unsent_pbuf=0 unacked_seg=0 unacked_pbuf=0
+I (10729) shared_vmess: pcb local_port=15000 remote_port=40000 state=4 snd_buf=2880 snd_queue=0 rcv_wnd=2880 unsent_seg=0 unsent_pbuf=0 unacked_seg=0 unacked_pbuf=0
+I (10729) shared_vmess: pcb local_port=57111 remote_port=19004 state=4 snd_buf=2880 snd_queue=0 rcv_wnd=2880 unsent_seg=0 unsent_pbuf=0 unacked_seg=0 unacked_pbuf=0
+I (10729) shared_vmess: pcb local_port=15000 remote_port=40003 state=3 snd_buf=2880 snd_queue=1 rcv_wnd=2880 unsent_seg=0 unsent_pbuf=0 unacked_seg=1 unacked_pbuf=1
+I (10729) shared_vmess: pcb local_port=15000 remote_port=40002 state=3 snd_buf=2880 snd_queue=1 rcv_wnd=2880 unsent_seg=0 unsent_pbuf=0 unacked_seg=1 unacked_pbuf=1
+I (10729) shared_vmess: pcb local_port=15000 remote_port=40001 state=3 snd_buf=2880 snd_queue=1 rcv_wnd=2880 unsent_seg=0 unsent_pbuf=0 unacked_seg=1 unacked_pbuf=1
+I (10729) shared_vmess: pcb snapshot active=6
+I (11759) shared_vmess: pcb local_port=15000 remote_port=40000 state=7 snd_buf=1856 snd_queue=2 rcv_wnd=2880 unsent_seg=1 unsent_pbuf=1 unacked_seg=1 unacked_pbuf=1
+I (11759) shared_vmess: pcb local_port=57111 remote_port=19004 state=4 snd_buf=2878 snd_queue=1 rcv_wnd=2880 unsent_seg=0 unsent_pbuf=0 unacked_seg=1 unacked_pbuf=1
+I (11759) shared_vmess: pcb local_port=15000 remote_port=40001 state=7 snd_buf=2392 snd_queue=1 rcv_wnd=2880 unsent_seg=0 unsent_pbuf=0 unacked_seg=1 unacked_pbuf=1
+I (11759) shared_vmess: pcb local_port=57113 remote_port=19001 state=6 snd_buf=2880 snd_queue=0 rcv_wnd=0 unsent_seg=0 unsent_pbuf=0 unacked_seg=0 unacked_pbuf=0
+I (11759) shared_vmess: pcb local_port=57112 remote_port=19001 state=6 snd_buf=2880 snd_queue=0 rcv_wnd=0 unsent_seg=0 unsent_pbuf=0 unacked_seg=0 unacked_pbuf=0
+I (11759) shared_vmess: pcb snapshot active=5
+I (12789) shared_vmess: pcb local_port=15000 remote_port=40000 state=7 snd_buf=1856 snd_queue=2 rcv_wnd=2880 unsent_seg=1 unsent_pbuf=1 unacked_seg=1 unacked_pbuf=1
+I (12789) shared_vmess: pcb local_port=57111 remote_port=19004 state=4 snd_buf=2878 snd_queue=1 rcv_wnd=2880 unsent_seg=0 unsent_pbuf=0 unacked_seg=1 unacked_pbuf=1
+I (12789) shared_vmess: pcb local_port=15000 remote_port=40001 state=7 snd_buf=2392 snd_queue=1 rcv_wnd=2880 unsent_seg=0 unsent_pbuf=0 unacked_seg=1 unacked_pbuf=1
+I (12789) shared_vmess: pcb local_port=57113 remote_port=19001 state=6 snd_buf=2880 snd_queue=0 rcv_wnd=190 unsent_seg=0 unsent_pbuf=0 unacked_seg=0 unacked_pbuf=0
+I (12789) shared_vmess: pcb local_port=57112 remote_port=19001 state=6 snd_buf=2880 snd_queue=0 rcv_wnd=0 unsent_seg=0 unsent_pbuf=0 unacked_seg=0 unacked_pbuf=0
+I (12789) shared_vmess: pcb snapshot active=5
+I (13809) shared_vmess: pcb local_port=15000 remote_port=40000 state=7 snd_buf=1856 snd_queue=2 rcv_wnd=2880 unsent_seg=1 unsent_pbuf=1 unacked_seg=1 unacked_pbuf=1
+I (13809) shared_vmess: pcb local_port=15000 remote_port=40001 state=7 snd_buf=2392 snd_queue=1 rcv_wnd=2880 unsent_seg=0 unsent_pbuf=0 unacked_seg=1 unacked_pbuf=1
+I (13809) shared_vmess: pcb local_port=57111 remote_port=19004 state=4 snd_buf=2348 snd_queue=2 rcv_wnd=2880 unsent_seg=1 unsent_pbuf=1 unacked_seg=1 unacked_pbuf=1
+I (13809) shared_vmess: pcb local_port=57113 remote_port=19001 state=6 snd_buf=2880 snd_queue=0 rcv_wnd=0 unsent_seg=0 unsent_pbuf=0 unacked_seg=0 unacked_pbuf=0
+I (13809) shared_vmess: pcb local_port=57112 remote_port=19001 state=6 snd_buf=2880 snd_queue=0 rcv_wnd=0 unsent_seg=0 unsent_pbuf=0 unacked_seg=0 unacked_pbuf=0
+I (13809) shared_vmess: pcb snapshot active=5

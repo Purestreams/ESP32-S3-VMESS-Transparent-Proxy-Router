@@ -2,6 +2,9 @@
 #include <string.h>
 #include <ctype.h>
 #include "nvs.h"
+#include "esp_random.h"
+#include "esp_mac.h"
+#include <stdio.h>
 
 bool settings_wifi_password_valid(const char *password, bool allow_empty) {
     size_t n = strlen(password);
@@ -40,16 +43,29 @@ const char *settings_node_error(const proxy_settings_t *s, bool require_node) {
     return NULL;
 }
 
+static esp_err_t default_ap_name(nvs_handle_t h,char out[33]) {
+    char suffix[9]={0}; size_t n=sizeof(suffix);
+    esp_err_t e=nvs_get_str(h,"ap_suffix",suffix,&n);
+    bool valid=e==ESP_OK && n==sizeof(suffix);
+    for (size_t i=0;valid && i<8;i++) valid=suffix[i]>='A' && suffix[i]<='Z';
+    if (!valid) {
+        if (e!=ESP_OK && e!=ESP_ERR_NVS_NOT_FOUND && e!=ESP_ERR_NVS_INVALID_LENGTH) return e;
+        uint8_t random[8],mac[6]={0};esp_fill_random(random,sizeof(random));(void)esp_read_mac(mac,ESP_MAC_WIFI_SOFTAP);
+        for (size_t i=0;i<8;i++) suffix[i]='A'+((unsigned)random[i]+mac[i%6])%26;
+        suffix[8]=0;
+        if ((e=nvs_set_str(h,"ap_suffix",suffix))!=ESP_OK || (e=nvs_commit(h))!=ESP_OK) return e;
+    }
+    snprintf(out,33,"ESP32-Proxy-%s",suffix);return ESP_OK;
+}
 esp_err_t settings_load(proxy_settings_t *s) {
     memset(s, 0, sizeof(*s));
-    strcpy(s->ap_ssid, "ESP32-Proxy-AP");
-    strcpy(s->ap_password, "configure-me");
     strcpy(s->transport, "tcp");
     strcpy(s->path, "/");
     nvs_handle_t h;
-    esp_err_t e = nvs_open("proxy", NVS_READONLY, &h);
-    if (e == ESP_ERR_NVS_NOT_FOUND) return ESP_OK;
+    esp_err_t e=nvs_open("proxy",NVS_READWRITE,&h);
     if (e != ESP_OK) return e;
+    e=default_ap_name(h,s->ap_ssid);
+    if (e!=ESP_OK) { nvs_close(h);return e; }
     size_t n = sizeof(*s);
     proxy_settings_t stored;
     e = nvs_get_blob(h, "config", &stored, &n);
@@ -59,7 +75,7 @@ esp_err_t settings_load(proxy_settings_t *s) {
         TERMINATE(sta_ssid); TERMINATE(sta_password); TERMINATE(ap_ssid); TERMINATE(ap_password);
         TERMINATE(address); TERMINATE(uuid); TERMINATE(transport); TERMINATE(path); TERMINATE(host);
 #undef TERMINATE
-        if (!stored.ap_ssid[0] || !settings_wifi_password_valid(stored.ap_password, false)) {
+        if (!stored.ap_ssid[0] || !settings_wifi_password_valid(stored.ap_password, true)) {
             strcpy(stored.ap_ssid, s->ap_ssid);
             strcpy(stored.ap_password, s->ap_password);
         }

@@ -1,0 +1,7 @@
+# A/B control: mirror the PSRAM-network profile's independent defaults.
+# The Wi-Fi TX cache setting exists only when PSRAM preference is enabled.
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=16
+CONFIG_ESP_WIFI_STATIC_TX_BUFFER=y
+CONFIG_ESP_WIFI_STATIC_TX_BUFFER_NUM=16
+CONFIG_ESP_WIFI_RX_BA_WIN=16
+CONFIG_LWIP_TCP_OOSEQ_MAX_PBUFS=0

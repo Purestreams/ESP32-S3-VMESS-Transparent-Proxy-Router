@@ -1,0 +1,4 @@
+# Simulator-only host SNTP fixture; periodically correct emulated wall-clock drift.
+CONFIG_PROXY_TEST_LOCAL_SNTP=y
+CONFIG_LWIP_SNTP_UPDATE_DELAY=60000
+# CONFIG_LWIP_SNTP_STARTUP_DELAY is not set

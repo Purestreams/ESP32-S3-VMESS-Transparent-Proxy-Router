@@ -1,0 +1,115 @@
+{
+  "scope": "N16R8 settings in esp-emu; injected AP IP, no physical RF or ESP32-S3 AES peripheral validation",
+  "stress": [
+    {
+      "mode": "T",
+      "result": "PASS",
+      "rounds": 2,
+      "concurrent": 6,
+      "response_bytes": 8192,
+      "dns_per_round": 2,
+      "web_per_round": 1,
+      "device_info_checked": true,
+      "forwarded": 13,
+      "psram": "8M",
+      "baseline_internal": 198695,
+      "baseline_largest": 100352,
+      "held_samples": [
+        {
+          "active_connections": 6,
+          "internal_heap_free": 127311,
+          "internal_heap_minimum": 104431,
+          "internal_heap_largest": 31744,
+          "peak_connections": 6,
+          "capacity_rejections": 0
+        },
+        {
+          "active_connections": 6,
+          "internal_heap_free": 125767,
+          "internal_heap_minimum": 65263,
+          "internal_heap_largest": 31744,
+          "peak_connections": 6,
+          "capacity_rejections": 1
+        }
+      ],
+      "heap_before": 8552400,
+      "heap_after": 8548908,
+      "minimum_free_heap": 8368092,
+      "minimum_internal_heap": 60371,
+      "minimum_psram_heap": 8339752,
+      "maximum_rx_buffer_bytes": 9216,
+      "minimum_upload_stack": 4512,
+      "maximum_upload_read": 55,
+      "minimum_relay_stack": 1904,
+      "minimum_dns_stack": 3676,
+      "minimum_lwip_stack": 2348,
+      "scope": "simulated Wi-Fi AP netif and STA; IP injection; host time; no physical RF"
+    },
+    {
+      "mode": "W",
+      "result": "PASS",
+      "rounds": 2,
+      "concurrent": 6,
+      "response_bytes": 8192,
+      "dns_per_round": 2,
+      "web_per_round": 1,
+      "device_info_checked": true,
+      "forwarded": 13,
+      "psram": "8M",
+      "baseline_internal": 198679,
+      "baseline_largest": 100352,
+      "held_samples": [
+        {
+          "active_connections": 6,
+          "internal_heap_free": 125515,
+          "internal_heap_minimum": 74851,
+          "internal_heap_largest": 31744,
+          "peak_connections": 6,
+          "capacity_rejections": 0
+        },
+        {
+          "active_connections": 6,
+          "internal_heap_free": 124927,
+          "internal_heap_minimum": 41807,
+          "internal_heap_largest": 31744,
+          "peak_connections": 6,
+          "capacity_rejections": 1
+        }
+      ],
+      "heap_before": 8552384,
+      "heap_after": 8551476,
+      "minimum_free_heap": 8336316,
+      "minimum_internal_heap": 36147,
+      "minimum_psram_heap": 8330532,
+      "maximum_rx_buffer_bytes": 9216,
+      "minimum_upload_stack": 4304,
+      "maximum_upload_read": 55,
+      "minimum_relay_stack": 1888,
+      "minimum_dns_stack": 3672,
+      "minimum_lwip_stack": 2348,
+      "scope": "simulated Wi-Fi AP netif and STA; IP injection; host time; no physical RF"
+    }
+  ],
+  "duplex": [
+    {
+      "result": "PASS",
+      "mode": "T",
+      "bytes_each_direction": 65536,
+      "dropped_first_segment": false,
+      "heap_before": 8552364,
+      "heap_after": 8551992,
+      "minimum_free_heap": 8391888,
+      "scope": "simulated Wi-Fi AP/STA; injected downstream IP; host time; no physical RF"
+    },
+    {
+      "result": "PASS",
+      "mode": "W",
+      "bytes_each_direction": 65536,
+      "dropped_first_segment": false,
+      "heap_before": 8552360,
+      "heap_after": 8552228,
+      "minimum_free_heap": 8391668,
+      "scope": "simulated Wi-Fi AP/STA; injected downstream IP; host time; no physical RF"
+    }
+  ]
+}

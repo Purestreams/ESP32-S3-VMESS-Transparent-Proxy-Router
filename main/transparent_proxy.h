@@ -13,6 +13,9 @@ void transparent_proxy_commit(void);
 void transparent_proxy_abort_prepare(void);
 unsigned transparent_proxy_forwarded(void);
 unsigned transparent_proxy_active(void);
+unsigned transparent_proxy_peak_active(void);
+unsigned transparent_proxy_capacity_rejections(void);
+unsigned transparent_proxy_memory_rejections(void);
 #if CONFIG_PROXY_RELAY_SELFTEST || CONFIG_PROXY_WIFI_INJECT_SELFTEST
 unsigned transparent_proxy_test_upload_stack_min(void);
 unsigned transparent_proxy_test_relay_stack_min(void);

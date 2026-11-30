@@ -1,0 +1,106 @@
+{
+  "profile": "2+2 MSS",
+  "round": 8,
+  "outcome": "FAIL",
+  "failure": "unexpected reset on 52000; worker logged unexpected upstream transport EOF before authenticated VMess end frame",
+  "peer_progress": {
+    "52000": {
+      "bytes": 0,
+      "done": false,
+      "slow": true
+    },
+    "52001": {
+      "bytes": 0,
+      "done": false,
+      "slow": true
+    },
+    "52002": {
+      "bytes": 0,
+      "done": false,
+      "slow": true
+    },
+    "52003": {
+      "bytes": 0,
+      "done": false,
+      "slow": true
+    },
+    "52004": {
+      "bytes": 187,
+      "done": true,
+      "slow": false
+    },
+    "52005": {
+      "bytes": 187,
+      "done": true,
+      "slow": false
+    },
+    "52006": {
+      "bytes": 187,
+      "done": true,
+      "slow": false
+    },
+    "52007": {
+      "bytes": 187,
+      "done": true,
+      "slow": false
+    },
+    "52008": {
+      "bytes": 187,
+      "done": true,
+      "slow": false
+    },
+    "52009": {
+      "bytes": 187,
+      "done": true,
+      "slow": false
+    },
+    "52010": {
+      "bytes": 187,
+      "done": true,
+      "slow": false
+    },
+    "52011": {
+      "bytes": 187,
+      "done": true,
+      "slow": false
+    }
+  },
+  "status": {
+    "sta_ip": "10.0.2.2",
+    "sta_connected": true,
+    "subnet_conflict": false,
+    "time_synced": true,
+    "unix_time": 1795663981,
+    "napt_enabled": true,
+    "dns_resolver": "223.5.5.5",
+    "dns_resolver_valid": true,
+    "proxy": "connected",
+    "mode": "proxy",
+    "forwarded_connections": 12,
+    "active_connections": 3,
+    "shared_downstream_eagain": 0,
+    "shared_downstream_blocked": 0,
+    "shared_pool_allocated": 35876,
+    "shared_pool_waiters": 1,
+    "shared_pool_in_use": 2,
+    "shared_memory_pressure": 0,
+    "shared_memory_pressure_enabled": false,
+    "shared_claimed_mappings": 3,
+    "max_connections": 12,
+    "peak_connections": 12,
+    "capacity_rejections": 0,
+    "memory_rejections": 0,
+    "allocation_failed_attempts": 0,
+    "allocation_last_failed_size": 0,
+    "allocation_last_failed_caps": 0,
+    "internal_heap_free": 111952,
+    "internal_heap_minimum": 80124,
+    "internal_heap_largest": 31744,
+    "idle_timeout_seconds": 1800,
+    "free_heap": 111656
+  },
+  "selected_firmware_logs": [
+    "W (11169) shared_vmess: unexpected upstream transport EOF",
+    "W (11169) shared_vmess: session=0 failure_phase=2 errno=128 hs=2 rx=0 frame=0/2"
+  ]
+}

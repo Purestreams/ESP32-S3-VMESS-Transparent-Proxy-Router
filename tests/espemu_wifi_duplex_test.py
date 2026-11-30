@@ -16,6 +16,8 @@ import qemu_duplex_test as duplex
 
 ROOT=Path(__file__).resolve().parents[1]
 BUILD=ROOT/os.environ.get('WIFI_TEST_BUILD','build-wifi-inject')
+FLASH_SIZE=os.environ.get('WIFI_TEST_FLASH_SIZE','4MB')
+PSRAM=os.environ.get('WIFI_TEST_PSRAM','')
 base.SRC=socket.inet_aton('192.168.4.3')
 
 
@@ -27,17 +29,18 @@ def run(mode,temp):
          'streamSettings':{'network':'ws','wsSettings':{'path':'/vmess'}}}],
         'outbounds':[{'protocol':'freedom','settings':{'redirect':'127.0.0.1:19003','finalRules':[{'action':'allow'}]}}]}
     cfg=temp/'xray.json';cfg.write_text(json.dumps(config));flash=temp/f'flash-{mode}.bin';logpath=temp/'firmware.log';xlogpath=temp/'xray.log'
-    subprocess.run(['esptool.py','--chip','esp32s3','merge_bin','-o',str(flash),'--fill-flash-size','4MB',
+    subprocess.run(['esptool.py','--chip','esp32s3','merge_bin','-o',str(flash),'--fill-flash-size',FLASH_SIZE,
         '0x0',str(BUILD/'bootloader/bootloader.bin'),'0x8000',str(BUILD/'partition_table/partition-table.bin'),
         '0x10000',str(BUILD/'esp32_transparent_proxy.bin')],check=True)
     with base.make_listener(19003) as target,base.make_listener(19004) as bridge,logpath.open('wb') as log,xlogpath.open('wb') as xlog:
         errors=[];worker=threading.Thread(target=duplex.target,args=(target,errors),daemon=True);worker.start()
         xray=subprocess.Popen([base.XRAY,'run','-config',str(cfg)],stdout=xlog,stderr=subprocess.STDOUT);proc=None
         try:
-            proc=subprocess.Popen([wifi.EMU,'--chip','esp32s3','--firmware',str(flash),'--net',
+            cmd=[wifi.EMU,'--chip','esp32s3','--firmware',str(flash),'--net',
                 f'user,net=10.0.2.0/24,hostfwd=tcp:127.0.0.1:{web_port}-:80',
-                '--wifi-ssid','myssid','--wifi-password','mypassword','--wifi-fw-ap-password','configure-me','--save-state'],
-                stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
+                '--wifi-ssid','myssid','--wifi-password','mypassword','--wifi-fw-ap-password','','--save-state']
+            if PSRAM:cmd+=['--psram-size',PSRAM]
+            proc=subprocess.Popen(cmd,stdin=subprocess.DEVNULL,stdout=log,stderr=subprocess.STDOUT)
             wifi.wait_for(web_port,proc,'/api/config',lambda c:True)
             settings=dict(wifi.CONFIG,port=19002 if mode=='W' else 19001,transport='ws' if mode=='W' else 'tcp',path='/vmess',host='example.test')
             assert b'Saved' in wifi.request(web_port,'/api/config',settings)
@@ -45,7 +48,8 @@ def run(mode,temp):
             assert b'Bridge starting' in wifi.request(web_port,'/api/test/bridge-start',{})
             bridge.settimeout(30)
             with bridge.accept()[0] as c:
-                c.sendall(int(time.time()).to_bytes(8,'big'));duplex.downstream(c)
+                c.sendall(int(time.time()).to_bytes(8,'big'))
+                started=time.monotonic();duplex.downstream(c);elapsed=time.monotonic()-started
             worker.join(20)
             if errors or worker.is_alive():raise AssertionError(f'target: {errors}')
             deadline=time.monotonic()+10;match=None
@@ -59,7 +63,8 @@ def run(mode,temp):
             assert status['free_heap']+16384>=before['free_heap'],(before['free_heap'],status['free_heap'])
             xlog.flush();assert 'accepted tcp:8.8.8.8:80' in xlogpath.read_text(errors='replace')
             print(json.dumps({'result':'PASS','mode':mode,'bytes_each_direction':duplex.SIZE,'dropped_first_segment':duplex.DROP_ONCE,
-                'heap_before':before['free_heap'],'heap_after':status['free_heap'],'minimum_free_heap':int(match.group(2)),
+                'elapsed_seconds':round(elapsed,3),'aggregate_mbps':round(2*duplex.SIZE*8/elapsed/1e6,4),
+                'heap_before':before['free_heap'],'heap_after':status['free_heap'],'minimum_free_heap':int(match.group(2)),'minimum_internal_heap':int(match.group(3)),
                 'scope':'simulated Wi-Fi AP/STA; injected downstream IP; host time; no physical RF'}))
         except BaseException:
             log.flush();xlog.flush();print(logpath.read_text(errors='replace')[-9000:]);print(xlogpath.read_text(errors='replace')[-3000:]);raise
@@ -73,7 +78,7 @@ def run(mode,temp):
 
 def main():
     with tempfile.TemporaryDirectory(prefix='esp32-wifi-duplex-') as directory:
-        for mode in ('T','W'):run(mode,Path(directory))
+        for mode in os.environ.get('PROXY_TEST_MODES','TW'):run(mode,Path(directory))
 
 
 if __name__=='__main__':main()

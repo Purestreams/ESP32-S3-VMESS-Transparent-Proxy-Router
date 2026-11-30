@@ -1,0 +1,3 @@
+# Test-only audited lwIP close patch. Never flash this injection test firmware.
+CONFIG_PROXY_SHARED_ABORTIVE_CLOSE_TEST=y
+CONFIG_LWIP_CHECK_THREAD_SAFETY=y

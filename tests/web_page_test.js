@@ -1,41 +1,31 @@
 'use strict';
-// Execute the exact script served by QEMU with a minimal browser-like DOM.
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
-const html = fs.readFileSync(0, 'utf8');
-const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
-assert.ok(script, 'management script missing');
-class Element {
-  constructor(tag) { this.tag=tag; this.children=[]; this.textContent=''; this.value=''; this.name=''; }
-  append(...children) { this.children.push(...children); }
-}
-const form = new Element('form'), display = new Element('pre');
-const config = {sta_ssid:'home',ap_ssid:'AP',address:'example.test',port:443,transport:'ws',path:'/ws',host:'example.test',sta_password_set:true,ap_password_set:true,uuid_set:true};
-let status = {sta_connected:false,forwarded_connections:0,dns_resolver:'8.8.8.8',dns_resolver_valid:true}, posted, timer, alertText;
-const context = {
-  // Browsers already define window.status, so an element with id=status does
-  // not reliably provide the global identifier the old page depended on.
-  status:'browser status string',
-  document:{getElementById:id=>({f:form,status:display,opensta:{checked:false}})[id],createElement:tag=>new Element(tag)},
-  fetch:async (url,options={})=>{
-    if (url==='/api/config' && options.method==='POST') { posted=JSON.parse(options.body); return {ok:true,text:async()=> 'Saved; restarting'}; }
-    if (url==='/api/config') return {ok:true,json:async()=>config};
-    if (url==='/api/status') return {ok:true,json:async()=>status};
-    throw Error('unexpected URL');
-  },
-  setTimeout:(fn,delay)=>{assert.equal(delay,3000);timer=fn;},
-  FormData:class { constructor(el) { this.entries=el.children.map(label=>label.children[0]).map(input=>[input.name,String(input.value)]); } [Symbol.iterator](){return this.entries[Symbol.iterator]();} },
-  alert:text=>{alertText=text;},
-};
-(async()=>{
-  await vm.runInNewContext(script,context,{timeout:1000});
-  assert.equal(form.children.length,10);
-  assert.equal(form.children[1].children[0].type,'password');
-  assert.deepEqual(JSON.parse(display.textContent),status);
-  status={sta_connected:true,forwarded_connections:7};
-  assert.equal(typeof timer,'function');await timer();
-  assert.deepEqual(JSON.parse(display.textContent),status);
-  await context.save();assert.deepEqual(posted,Object.fromEntries(Object.entries(config).filter(([k])=>!k.endsWith('_set'))));assert.equal(alertText,'Saved; restarting');
-  process.stdout.write('PASS: management page renders, refreshes status and posts config\n');
-})().catch(e=>{console.error(e);process.exitCode=1;});
+// Execute the actual embedded page script against a small browser-like DOM.
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const html=fs.readFileSync(0,'utf8'),script=html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+assert.ok(script,'management script missing');
+assert.match(html,/name="viewport"/);assert.match(html,/<input name="ap_password" type="text"/);assert.doesNotMatch(html,/<pre\b/i);assert.doesNotMatch(html,/data-i18n="(?:noticeTitle|secretTitle)"/);
+const keys=['sta_ssid','sta_password','ap_ssid','ap_password','address','port','uuid','transport','path','host'];
+const nodes={};function node(id){return nodes[id]||(nodes[id]={id,value:'',textContent:'',className:'',disabled:false,checked:false,attrs:{},events:{},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,v){this.events[k]=v}})}
+const form=node('settings');form.elements={};keys.forEach(k=>form.elements[k]={name:k,value:'',placeholder:''});
+const config={sta_ssid:'home',ap_ssid:'AP',ap_password:'device-test-password',address:'example.test',port:443,transport:'ws',path:'/ws',host:'example.test',sta_password_set:true,ap_password_set:true,uuid_set:true};
+let status={sta_connected:true,sta_ip:'192.0.2.5',proxy:'connected',active_connections:2,max_connections:4,free_heap:32768,forwarded_connections:7,dns_resolver:'8.8.8.8',dns_resolver_valid:true,time_synced:true,napt_enabled:true,idle_timeout_seconds:1800};
+let posted,timer,stored={},saveOK=true,failStatus=false;const device={firmware_version:'0.1.0',chip:'esp32s3',cpu_cores:2,cpu_mhz:160,flash_bytes:4194304,psram_bytes:0,idf_version:'v5.4.2'};
+const context={TextDecoder,Uint8Array,atob:s=>Buffer.from(s,'base64').toString('binary'),document:{documentElement:{lang:''},getElementById:node,querySelectorAll:()=>[]},navigator:{language:'en-US'},localStorage:{getItem:k=>stored[k],setItem:(k,v)=>stored[k]=v},
+fetch:async(url,options={})=>{if(url==='/api/config'&&options.method==='POST'){posted=JSON.parse(options.body);return{ok:saveOK,text:async()=>saveOK?'Saved; restarting':'bad config'}}if(url==='/api/config')return{ok:true,json:async()=>config};if(url==='/api/device')return{ok:true,json:async()=>device};if(url==='/api/status'){if(failStatus)throw Error('offline');return{ok:true,json:async()=>status}}throw Error('unexpected URL')},
+setTimeout:(fn,ms)=>{assert.equal(ms,5000);timer=fn;return 42},clearTimeout:()=>{},FormData:class{constructor(){this.entries=keys.map(k=>[k,String(form.elements[k].value)])}[Symbol.iterator](){return this.entries[Symbol.iterator]()}}};
+(async()=>{await vm.runInNewContext(script,context,{timeout:1000});await new Promise(setImmediate);await new Promise(setImmediate);
+assert.equal(nodes.save.disabled,false);assert.equal(form.elements.sta_ssid.value,'home');assert.equal(form.elements.uuid.value,'');assert.equal(form.elements.ap_password.value,'device-test-password');assert.equal(form.elements.uuid.placeholder,'Leave blank to keep current value');
+assert.equal(nodes['device-version'].textContent,'0.1.0');assert.equal(nodes['device-chip'].textContent,'ESP32-S3');assert.equal(nodes['device-flash'].textContent,'4 MiB');assert.equal(nodes['device-psram'].textContent,'Not available');assert.equal(nodes['sta-state'].textContent,'Connected');assert.equal(nodes['proxy-state'].textContent,'Last test succeeded');assert.equal(nodes['active-count'].textContent,'2 / 4');assert.equal(nodes.heap.textContent,'32.0 KiB');assert.equal(nodes['dns-value'].textContent,'8.8.8.8');
+assert.equal(nodes['shared-panel'].hidden,true);status={...status,shared_pool_allocated:3072,shared_pool_waiters:2,shared_downstream_blocked:5,shared_downstream_eagain:1};await timer();assert.equal(nodes['shared-panel'].hidden,false);assert.equal(nodes['shared-pool'].textContent,'3.0 KiB');assert.equal(nodes['shared-waiting'].textContent,'2');assert.equal(nodes['shared-blocked'].textContent,'5');assert.equal(nodes['shared-eagain'].textContent,'1');
+status={...status,uptime_seconds:42,build_profile:'simulation',peak_connections:5,internal_heap_free:65536,internal_heap_minimum:32768,internal_heap_largest:16384,allocation_failed_attempts:0,shared_claimed_mappings:2,shared_retired_mappings:3,shared_mapping_full_events:1,unsupported_udp_untracked:2,unsupported_udp:[{source:'192.168.4.3',destination:'8.8.8.8',port:443,packets:3,bytes:70,first_ms:10,last_ms:20}]};await timer();assert.equal(nodes['udp-untracked'].textContent,'2');assert.match(nodes['udp-entries'].textContent,/192\.168\.4\.3 → 8\.8\.8\.8:443/);assert.match(nodes['udp-entries'].textContent,/3 packets/);assert.equal(nodes['uptime-value'].textContent,'42 sec');
+nodes['lang-zh'].events.click();assert.equal(context.document.documentElement.lang,'zh-CN');assert.equal(nodes['sta-state'].textContent,'已连接');assert.equal(nodes['proxy-state'].textContent,'上次测试成功');assert.equal(stored['proxy-language'],'zh');
+assert.match(nodes['udp-entries'].textContent,/3 个数据报/);
+status={...status,sta_connected:false,proxy:'last connection failed',active_connections:0};await timer();assert.equal(nodes['sta-state'].textContent,'未连接');assert.equal(nodes['proxy-state'].textContent,'上次连接失败');assert.match(nodes['proxy-state'].className,/bad/);
+failStatus=true;await timer();assert.equal(nodes['sta-state'].textContent,'状态暂不可用');assert.equal(nodes['active-count'].textContent,'—');failStatus=false;
+node('opensta').checked=true;await form.events.submit({preventDefault(){}});assert.equal(posted.sta_password,'');assert.equal(posted.ap_password,'device-test-password');assert.ok(!('uuid'in posted));assert.equal(posted.port,443);assert.match(nodes.feedback.textContent,/已保存/);
+nodes.opensta.checked=false;saveOK=false;await form.events.submit({preventDefault(){}});assert.equal(nodes.save.disabled,false);assert.match(nodes.feedback.textContent,/保存失败/);
+const share={v:'2',ps:'测试',add:'node.example',port:'8086',id:'01234567-89ab-cdef-0123-456789abcdef',aid:'0',scy:'auto',net:'ws',type:'none',host:'',path:'/speedtest',tls:''};
+const makeLink=o=>'vmess://'+Buffer.from(JSON.stringify(o)).toString('base64url');node('vmess-url').value=makeLink(share);node('import-vmess').events.click();assert.equal(form.elements.address.value,'node.example');assert.equal(form.elements.port.value,'8086');assert.equal(form.elements.uuid.value,share.id);assert.equal(form.elements.path.value,'/speedtest');assert.equal(form.elements.transport.value,'ws');assert.equal(nodes['vmess-url'].value,'');assert.match(nodes['import-feedback'].textContent,/已解析/);
+for(const bad of [{...share,tls:'tls'},{...share,security:'reality'},{...share,aid:'1'},{...share,net:'grpc'},{...share,scy:'chacha20-poly1305'},{...share,add:'https://bad'}]){nodes['vmess-url'].value=makeLink(bad);node('import-vmess').events.click();assert.match(nodes['import-feedback'].className,/error/);assert.equal(form.elements.address.value,'node.example')}
+if(process.env.PROXY_TEST_SHARE_FILE){const supplied=fs.readFileSync(process.env.PROXY_TEST_SHARE_FILE,'utf8').trim();const decoded=JSON.parse(Buffer.from(supplied.slice(8),'base64').toString('utf8'));nodes['vmess-url'].value=supplied;node('import-vmess').events.click();assert.ok(!nodes['import-feedback'].className.includes('error'));assert.ok(form.elements.address.value===decoded.add&&form.elements.uuid.value===decoded.id&&form.elements.path.value===decoded.path&&form.elements.port.value===String(decoded.port)&&form.elements.transport.value===decoded.net);process.stdout.write('PASS: supplied VMess link parsed; node credentials withheld\n')}
+process.stdout.write('PASS: bilingual status, device info, VMess import validation, secret preservation and save errors\n')})().catch(e=>{console.error(e);process.exitCode=1});

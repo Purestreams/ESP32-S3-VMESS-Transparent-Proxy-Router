@@ -1,4 +1,78 @@
 menu "Proxy development options"
+config PROXY_HEAP_FORENSICS
+    bool "Simulation-only heap trace and integrity checkpoints"
+    depends on PROXY_WIFI_INJECT_SELFTEST && HEAP_TRACING_STANDALONE
+    default n
+    help
+        Increases memory usage and changes timing. Provides authenticated test
+        controls and dumps heap trace near shared-worker close operations.
+config PROXY_EXPERIMENTAL_SHARED_WORKER
+    bool "Experimental shared VMess TCP transparent worker"
+    default n
+    help
+        Experimental only. Use a shared nonblocking worker for transparent
+        VMess TCP; WS and direct connections retain the existing relay.
+        Not yet validated on physical hardware.
+config PROXY_SHARED_ABORTIVE_CLOSE_TEST
+    bool "Test pinned lwIP abortive-close fix for shared worker"
+    depends on PROXY_EXPERIMENTAL_SHARED_WORKER
+    select LWIP_SO_LINGER
+    default n
+    help
+        Test-only pinned-source fix: SO_LINGER zero aborts even with empty
+        transmit queues. Changes the lwIP close behavior for every socket
+        explicitly configured with zero linger. Not a production option.
+config PROXY_SHARED_BOUNDARY_EOF_COMPAT
+    bool "Experimental VMess TCP frame-boundary EOF compatibility"
+    depends on PROXY_EXPERIMENTAL_SHARED_WORKER
+    default n
+    help
+        Accept ordinary TCP EOF at a complete authenticated-frame boundary
+        after the response header. This cannot detect truncation at a frame
+        boundary and must only be used when this tradeoff is accepted.
+config PROXY_SHARED_PRESSURE_SECONDS
+    int "Stalled frame pressure timeout in seconds"
+    depends on PROXY_EXPERIMENTAL_SHARED_WORKER
+    range 30 3600
+    default 120
+    help
+        Reclaim a connection holding a receive-frame buffer only while another
+        connection waits for that size class and the holder makes no frame
+        receive or downstream-send progress for this long. Idle sessions with
+        no frame buffer are not affected.
+config PROXY_SHARED_MEMORY_PRESSURE_TEST
+    bool "Experimental global shared-worker memory pressure policy"
+    depends on PROXY_EXPERIMENTAL_SHARED_WORKER
+    default n
+    help
+        Test-only heap-based hysteresis, cache trimming and admission/data
+        throttling. Heap snapshots are not reservations and this policy has
+        not been validated on physical hardware.
+config PROXY_SHARED_PCB_DIAGNOSTICS
+    bool "Test-only TCP PCB snapshots on lwIP core"
+    depends on PROXY_EXPERIMENTAL_SHARED_WORKER && PROXY_WIFI_INJECT_SELFTEST
+    default n
+    help
+        Logs PCB queues from a tcpip-thread callback. Diagnostic overhead
+        changes timing and memory use; do not use for performance comparisons.
+config PROXY_SHARED_BUDGET_ADMISSION_TEST
+    bool "Test heuristic internal-memory connection budget"
+    depends on PROXY_EXPERIMENTAL_SHARED_WORKER
+    default n
+    help
+        Experimental, not a reservation. Refuse a new shared session unless
+        current internal free heap covers a fixed reserve plus an estimate
+        per active relay, including this incoming connection.
+config PROXY_SHARED_BUDGET_RESERVE
+    int "Test budget fixed reserve in bytes"
+    depends on PROXY_SHARED_BUDGET_ADMISSION_TEST
+    range 16384 262144
+    default 49152
+config PROXY_SHARED_BUDGET_PER_RELAY
+    int "Test budget estimate per relay in bytes"
+    depends on PROXY_SHARED_BUDGET_ADMISSION_TEST
+    range 1024 32768
+    default 4096
 config PROXY_DNS_RESOLVER
     string "DNS-over-TCP resolver IPv4 address"
     default "223.5.5.5"
@@ -6,14 +80,133 @@ config PROXY_DNS_RESOLVER
         Resolver reached through VMess for intercepted UDP and TCP DNS.
         Specify a unicast IPv4 address, for example 8.8.8.8. Invalid values
         prevent gateway startup so DNS is not silently sent directly.
+config PROXY_TEST_EVENT_VMESS
+    bool "Run experimental event-driven VMess TCP test"
+    depends on PROXY_QEMU_OPENETH
+    default n
+    help
+        Test-only direct VMess TCP clients; not a transparent proxy.
+config PROXY_TEST_EVENT_BODY_BYTES
+    int "HTTP response body size for event VMess test"
+    depends on PROXY_TEST_EVENT_VMESS
+    range 6 16384
+    default 6
+config PROXY_TEST_EVENT_PROGRESS_SECONDS
+    int "Event test pressure-only stalled-frame timeout"
+    depends on PROXY_TEST_EVENT_VMESS
+    range 0 300
+    default 0
+    help
+        Test only. Zero disables pressure-triggered stalled-frame eviction.
+config PROXY_TEST_EVENT_EXPECT_CLOSED
+    int "Maximum expected evicted sessions in event test"
+    depends on PROXY_TEST_EVENT_VMESS
+    range 0 11
+    default 0
+    help
+        Test only. Zero requires no evictions; otherwise the test requires
+        at least one and at most this many pressure-triggered evictions.
+config PROXY_TEST_EVENT_EXPECT_FAILURES
+    int "Expected isolated failures in event test"
+    depends on PROXY_TEST_EVENT_VMESS
+    range 0 11
+    default 0
+    help
+        Test only. The event test succeeds only when exactly this number of
+        independently failed sessions were isolated and all others finished.
+config PROXY_TEST_EVENT_ELASTIC_POOL
+    bool "Use elastic shared-frame pool in event test"
+    depends on PROXY_TEST_EVENT_VMESS
+    default n
+    help
+        Test only. Keep small/control buffers resident, allocate other frame
+        buffers on demand within the test pool budget and internal reserve.
+config PROXY_TEST_SHARED_RELAY_CORE
+    bool "Compile experimental shared raw relay core (test only)"
+    depends on PROXY_WIFI_INJECT_SELFTEST
+    default n
+    help
+        Compile an isolated unencrypted byte-stream relay for testing.
+        It is not connected to the transparent proxy and cannot replace VMess.
+config PROXY_TEST_SHARED_RELAY_PAIRS
+    int "Loopback relay pairs for shared relay test"
+    depends on PROXY_TEST_SHARED_RELAY_CORE
+    range 1 12
+    default 3
+config PROXY_TEST_WS_PSRAM_HANDSHAKE
+    bool "Allocate WebSocket handshake in PSRAM (test only)"
+    depends on PROXY_WIFI_INJECT_SELFTEST && SPIRAM
+    default n
+    help
+        Experimental memory-placement A/B; excluded from production builds.
+config PROXY_TEST_DIRECT_DNS_PORT
+    int "Direct DNS fixture port (test builds only)"
+    depends on PROXY_WIFI_INJECT_SELFTEST
+    range 1 65535
+    default 53
+    help
+        Override only for local simulator fixtures. Production uses UDP 53.
 config PROXY_MAX_RELAY_CONNECTIONS
     int "Maximum simultaneous TCP proxy connections"
-    range 1 8
+    range 1 12 if PROXY_EXPERIMENTAL_SHARED_WORKER
+    range 1 8 if !PROXY_EXPERIMENTAL_SHARED_WORKER
     default 4 if SPIRAM
     default 3
     help
-        Each connection uses two sockets, two tasks and a VMess receive buffer.
-        Increase only after testing memory and socket capacity for the board.
+        Each connection needs two sockets and VMess state. The legacy relay
+        also uses two tasks per connection. The experimental worker permits
+        up to 12 only for testing; socket and PCB limits remain independent.
+config PROXY_ADMISSION_MIN_INTERNAL
+    int "Minimum internal heap before admitting a relay"
+    range 0 262144
+    default 90112
+    help
+        Conservative instantaneous admission threshold, not a reservation.
+        Includes space for the new relay and other networking services.
+        Set to 0 to disable this check. Rejected connections are never
+        forwarded directly.
+config PROXY_ADMISSION_MIN_BLOCK
+    int "Minimum largest internal heap block before admitting a relay"
+    range 0 131072
+    default 12288
+    help
+        Helps reject connections when internal heap is fragmented. This is
+        not a guarantee that later allocations will succeed.
+config PROXY_SHARED_UP_CHUNK
+    int "Shared worker plaintext chunk"
+    depends on PROXY_EXPERIMENTAL_SHARED_WORKER
+    range 512 16384
+    default 1024
+    help
+        Bytes copied, sealed and written per turn of the shared TCP worker.
+        The buffer is taken from PSRAM when PSRAM is enabled. Values above
+        1024 must not be placed on the worker stack.
+config PROXY_FRAME_POOL_BUDGET
+    int "Shared worker frame-pool budget"
+    depends on PROXY_EXPERIMENTAL_SHARED_WORKER
+    range 8192 524288
+    default 44068
+    help
+        Maximum bytes of VMess frame storage. With PSRAM these blocks are
+        placed outside internal RAM. The no-PSRAM budget stays 44068.
+config PROXY_FRAME_POOL_SMALL
+    int "Shared worker small frame slots"
+    depends on PROXY_EXPERIMENTAL_SHARED_WORKER
+    range 1 32
+    default 5
+config PROXY_FRAME_POOL_MEDIUM
+    int "Shared worker medium frame slots"
+    depends on PROXY_EXPERIMENTAL_SHARED_WORKER
+    range 1 32
+    default 4
+config PROXY_FRAME_POOL_LARGE
+    int "Shared worker large frame slots"
+    depends on PROXY_EXPERIMENTAL_SHARED_WORKER
+    range 1 32
+    default 2
+    help
+        A full VMess frame is 16402 bytes. Two slots make a third bulk
+        download wait. One slot per session fits in 2 MiB of PSRAM.
 config PROXY_TX_CHUNK_BYTES
     int "Maximum VMess upload chunk size"
     range 2048 8192
@@ -108,6 +301,22 @@ config PROXY_WIFI_INJECT_SELFTEST
     default n
     help
         Emulator-only test bridge. Never enable on a production device.
+config PROXY_TCP_PCB_FREE_TRACE
+    bool "Record TCP PCB allocations and report duplicate frees (emulator diagnostics only)"
+    depends on PROXY_WIFI_INJECT_SELFTEST
+    default n
+    help
+        Wraps memp_malloc/memp_free with fixed tables (about 28 KiB of RAM) and
+        scans them on every TCP PCB allocation. This changes heap layout and
+        tcpip-thread timing, so results are not comparable with normal builds.
+config PROXY_TEST_TIMEWAIT_UNREAD
+    bool "Test TIME_WAIT PCB reclamation with unread EOF (emulator only)"
+    depends on PROXY_WIFI_INJECT_SELFTEST
+    default n
+    help
+        Loopback self-test: leave a netconn on a TIME_WAIT PCB without reading
+        EOF, force lwIP to reclaim it, then check the netconn is detached.
+        Fills the TCP PCB table; never enable on a production device.
 config PROXY_DNS_TRACE_SELFTEST
     bool "Trace STA DNS packets (emulator diagnostics only)"
     depends on PROXY_WIFI_INJECT_SELFTEST

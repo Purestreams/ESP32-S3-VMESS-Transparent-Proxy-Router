@@ -1,0 +1,2 @@
+# Test-only WS handshake buffer placement; requires wifi-inject-test.
+CONFIG_PROXY_TEST_WS_PSRAM_HANDSHAKE=y
